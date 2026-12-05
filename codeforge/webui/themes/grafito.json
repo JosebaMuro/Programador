@@ -1,0 +1,41 @@
+{
+  "name": "grafito",
+  "label": "Grafito",
+  "description": "Neutro y sobrio, con acento azul. Para sesiones largas.",
+  "fonts": {
+    "sans": "system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+    "mono": "ui-monospace,\"JetBrains Mono\",\"Cascadia Code\",Menlo,Consolas,monospace"
+  },
+  "radius": 10,
+  "radius_sm": 6,
+  "light": {
+    "bg": "#f4f5f7",
+    "panel": "#ffffff",
+    "panel2": "#eceef1",
+    "ink": "#16181d",
+    "mute": "#626874",
+    "line": "#d9dce1",
+    "acc": "#2f6fdf",
+    "acc-ink": "#ffffff",
+    "ok": "#23845a",
+    "bad": "#c23a3a",
+    "warn": "#9a6a00",
+    "info": "#2f6fdf",
+    "purple": "#7b5cd6"
+  },
+  "dark": {
+    "bg": "#121418",
+    "panel": "#1a1d23",
+    "panel2": "#23272f",
+    "ink": "#e8eaee",
+    "mute": "#949aa6",
+    "line": "#2e333c",
+    "acc": "#5b8ff0",
+    "acc-ink": "#0d1220",
+    "ok": "#4cc38a",
+    "bad": "#ef6b6b",
+    "warn": "#e2b04a",
+    "info": "#6ea2ff",
+    "purple": "#a48cf5"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "holograma",
+  "label": "Holograma",
+  "description": "Interfaz de ciencia ficción: cian holográfico sobre azul abisal, avisos en ámbar, rejilla y brillo. Siempre oscuro.",
+  "fonts": {
+    "sans": "\"Bahnschrift\",\"DIN Alternate\",\"Roboto Condensed\",\"Arial Narrow\",system-ui,sans-serif",
+    "mono": "\"JetBrains Mono\",\"Cascadia Code\",ui-monospace,Consolas,monospace"
+  },
+  "radius": 3,
+  "radius_sm": 2,
+  "effects": [
+    "grid",
+    "glow",
+    "corners",
+    "caps",
+    "scanlines"
+  ],
+  "dark": {
+    "bg": "#040a13",
+    "panel": "#07111d",
+    "panel2": "#0c1b2c",
+    "ink": "#d8f3ff",
+    "mute": "#7fa4ba",
+    "line": "#16405a",
+    "acc": "#2ad4ff",
+    "acc-ink": "#00131c",
+    "ok": "#3ff0a4",
+    "bad": "#ff5d70",
+    "warn": "#ffb648",
+    "info": "#6cc4ff",
+    "purple": "#b391ff"
+  }
+}

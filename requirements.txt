@@ -1,0 +1,16 @@
+# Núcleo
+requests>=2.31
+PyYAML>=6.0
+psutil>=5.9
+# Visión y control del sistema
+pillow>=10.0
+mss>=9.0
+pyautogui>=0.9.54
+pyperclip>=1.8
+# Web
+beautifulsoup4>=4.12
+playwright>=1.44
+# Calidad
+pytest>=8.0
+# Backend en proceso (opcional; el instalador lo compila con GPU si es posible)
+# llama-cpp-python>=0.3.0

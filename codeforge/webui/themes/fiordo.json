@@ -1,0 +1,41 @@
+{
+  "name": "fiordo",
+  "label": "Fiordo",
+  "description": "Azules fríos y suaves, poco contraste en las superficies.",
+  "fonts": {
+    "sans": "system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+    "mono": "ui-monospace,\"JetBrains Mono\",\"Cascadia Code\",Menlo,Consolas,monospace"
+  },
+  "radius": 14,
+  "radius_sm": 9,
+  "light": {
+    "bg": "#eef2f6",
+    "panel": "#fbfcfd",
+    "panel2": "#e2e8ef",
+    "ink": "#1f2a36",
+    "mute": "#536373",
+    "line": "#cfd8e2",
+    "acc": "#336f95",
+    "acc-ink": "#ffffff",
+    "ok": "#3f7a4c",
+    "bad": "#b8505a",
+    "warn": "#8a5f17",
+    "info": "#336f95",
+    "purple": "#8a6aa8"
+  },
+  "dark": {
+    "bg": "#1e2530",
+    "panel": "#252d3a",
+    "panel2": "#2e3847",
+    "ink": "#e5ebf2",
+    "mute": "#9aa8b8",
+    "line": "#384454",
+    "acc": "#7fb4d6",
+    "acc-ink": "#13202b",
+    "ok": "#8cc49a",
+    "bad": "#e0848c",
+    "warn": "#e5c07b",
+    "info": "#88c0d0",
+    "purple": "#b79bd1"
+  }
+}

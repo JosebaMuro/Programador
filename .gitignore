@@ -1,0 +1,35 @@
+# Claves de firma: NUNCA al repositorio
+*.jks
+*.keystore
+*.jks.pass
+*.pass
+*.p12
+*.pem
+*.key
+.env
+.env.*
+
+# Builds y binarios
+build/
+dist/
+*.apk
+*.exe
+*.run
+*.zip
+installer/build/
+prebuilt/
+bin/
+
+# Modelos y datos locales
+models/
+data/
+*.gguf
+*.safetensors
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/

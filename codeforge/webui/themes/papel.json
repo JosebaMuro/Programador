@@ -1,0 +1,26 @@
+{
+  "name": "papel",
+  "label": "Papel",
+  "description": "Tonos de papel envejecido y tipografía con serifa. Siempre claro.",
+  "fonts": {
+    "sans": "\"Iowan Old Style\",\"Palatino Linotype\",Palatino,\"Book Antiqua\",Georgia,serif",
+    "mono": "ui-monospace,\"JetBrains Mono\",\"Cascadia Code\",Menlo,Consolas,monospace"
+  },
+  "radius": 4,
+  "radius_sm": 3,
+  "light": {
+    "bg": "#f3ecdf",
+    "panel": "#fbf7ef",
+    "panel2": "#ece3d3",
+    "ink": "#2b2418",
+    "mute": "#6b5e50",
+    "line": "#dccfba",
+    "acc": "#8b3a1e",
+    "acc-ink": "#fff8ef",
+    "ok": "#4b6b2f",
+    "bad": "#a3322a",
+    "warn": "#8a5f0e",
+    "info": "#2f5b7a",
+    "purple": "#6e4a8a"
+  }
+}

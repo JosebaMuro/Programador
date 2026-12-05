@@ -1,0 +1,41 @@
+{
+  "name": "contraste",
+  "label": "Alto contraste",
+  "description": "Máxima legibilidad: bordes marcados y colores saturados.",
+  "fonts": {
+    "sans": "system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif",
+    "mono": "ui-monospace,\"JetBrains Mono\",\"Cascadia Code\",Menlo,Consolas,monospace"
+  },
+  "radius": 6,
+  "radius_sm": 4,
+  "light": {
+    "bg": "#ffffff",
+    "panel": "#ffffff",
+    "panel2": "#efefef",
+    "ink": "#000000",
+    "mute": "#2e2e2e",
+    "line": "#000000",
+    "acc": "#0040c0",
+    "acc-ink": "#ffffff",
+    "ok": "#006b2e",
+    "bad": "#b00020",
+    "warn": "#7a4f00",
+    "info": "#0040c0",
+    "purple": "#5a2ea6"
+  },
+  "dark": {
+    "bg": "#000000",
+    "panel": "#000000",
+    "panel2": "#1a1a1a",
+    "ink": "#ffffff",
+    "mute": "#d6d6d6",
+    "line": "#ffffff",
+    "acc": "#ffd400",
+    "acc-ink": "#000000",
+    "ok": "#4dff88",
+    "bad": "#ff6b6b",
+    "warn": "#ffd400",
+    "info": "#7cc4ff",
+    "purple": "#d7a6ff"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "terminal",
+  "label": "Terminal",
+  "description": "Fósforo verde sobre negro y todo en monoespaciada. Siempre oscuro.",
+  "fonts": {
+    "sans": "ui-monospace,\"JetBrains Mono\",\"Cascadia Code\",Menlo,Consolas,monospace",
+    "mono": "ui-monospace,\"JetBrains Mono\",\"Cascadia Code\",Menlo,Consolas,monospace"
+  },
+  "radius": 2,
+  "radius_sm": 2,
+  "dark": {
+    "bg": "#0b0f0b",
+    "panel": "#0f150f",
+    "panel2": "#162016",
+    "ink": "#c8f7c5",
+    "mute": "#6f9b6c",
+    "line": "#1f3a1f",
+    "acc": "#39ff88",
+    "acc-ink": "#031a0b",
+    "ok": "#39ff88",
+    "bad": "#ff5f56",
+    "warn": "#ffbd2e",
+    "info": "#5fd7ff",
+    "purple": "#c792ea"
+  }
+}

@@ -1,0 +1,95 @@
+# CodeForge — configuración (todas las claves son opcionales; ver codeforge/config.py)
+llm:
+  backend: freellmapi             # freellmapi (predeterminado) | server (llama-server, 100 % local) | inproc | mock
+  # FreeLLMAPI: router en tu equipo que junta los niveles gratuitos de decenas de proveedores (Groq, Gemini,
+  # Mistral, OpenRouter…). Si no responde, CodeForge usa solo llama.cpp local (el modelo de abajo).
+  # Con offline: true no se usa nunca. Instalar/configurar: `codeforge freellmapi` (ver docs/FREELLMAPI.md)
+  freellmapi:
+    url: ""                       # vacío = busca en http://127.0.0.1:3001 (Docker) y :31415 (app de escritorio)
+    api_key: ""                   # clave unificada «freellmapi-…» (o variable FREELLMAPI_API_KEY)
+    model: auto                   # auto | auto:fast | auto:smart | auto:<perfil> | id de modelo
+    fallback: true                # si FreeLLMAPI falla, usar llama.cpp local
+  server_url: http://127.0.0.1:8080
+  # Modelo multimodal: razona, programa y VE (capturas, UIs, diagramas)
+  model_path: models/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf
+  mmproj_path: models/mmproj-Qwen2.5-VL-7B-Instruct-f16.gguf
+  # Alternativa solo-código más potente (sin visión): models/Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf
+  n_ctx: 16384
+  n_gpu_layers: -1                # -1 = todo en GPU si cabe; 0 = solo CPU
+  # dónde va cada componente: auto | vram | ram (model: también nº de capas en VRAM; moe: nº de capas con expertos en RAM)
+  placement: {model: auto, kv_cache: auto, moe: auto, vision: auto, embeddings: auto}
+  temperature: 0.2
+  max_tokens: 2048
+
+agent:
+  max_steps: 40
+  replan_after_failures: 3
+  verify_with_tests: true
+  language: español
+
+workspace:
+  root: workspace
+
+sandbox:                          # PyBox: contenedor propio escrito en Python (sin Docker)
+  mode: auto                      # auto (PyBox si el sistema lo permite) | pybox (obligatorio) | local
+  network: false                  # red dentro del contenedor (install_package la activa solo al instalar)
+  timeout: 180                    # segundos por comando
+  cpu_seconds: 120
+  memory_mb: 2048
+  pids: 256                       # procesos máximos
+  tmp_mb: 512                     # /tmp en memoria
+  seccomp: true                   # bloquea syscalls de escape (mount, ptrace, unshare, bpf…)
+  cgroups: auto                   # usa systemd-run para límites cgroup si está disponible
+  python_env: true                # Python propio del contenedor en <workspace>/.venv
+  python_packages: [pytest]
+  extra_ro: []                    # rutas del anfitrión visibles (solo lectura), p.ej. [~/datasets]
+  extra_rw: []                    # rutas del anfitrión escribibles
+  state_dir: data/pybox
+
+safety:
+  mode: ask                       # safe | ask | auto  (acciones sobre el sistema anfitrión)
+
+memory:
+  db: data/memory.db
+  top_k: 6
+  context_tokens: 0               # contexto que gestiona la memoria (0 = llm.n_ctx)
+  graph_nodes: 6                  # nodos del grafo de conocimiento por consulta
+  big_message_share: 0.5          # mensajes mayores que esta fracción del contexto se trocean
+
+chat:
+  tools: true                     # el chat puede usar herramientas
+  max_tool_calls: 4
+  auto_learn: smart               # smart (aprende de tus afirmaciones) | always | off
+  temperature: 0.4
+
+tools:
+  user_dir: data/tools            # plugins creados/actualizados por el propio agente
+  auto_reload: true
+  select: true                    # solo envía al modelo las herramientas de IA relevantes
+  ia_top_k: 10
+
+models:                           # gestor de modelos (Configuración → Modelos o `codeforge modelos`)
+  dir: models
+  extra_dirs: []                  # carpetas extra, p. ej. [D:/ComfyUI/models, ~/stable-diffusion-webui/models]
+
+image:                            # imágenes con stable-diffusion.cpp (sd-cli en bin/ o en PATH)
+  model: ""                       # checkpoint SD 1.5 / SDXL / SD3 / Flux (lo rellena el gestor)
+  vae: ""
+  loras: []                       # [{path: models/lora/x.safetensors, weight: 0.8}]
+  controlnet: ""
+  upscaler: ""
+  placement: {model: auto, text_encoders: auto, vae: auto, controlnet: auto}   # auto | vram | ram
+
+android:                          # solo la app de Android
+  accel: auto                     # auto (mide y elige) | cpu | gpu | npu
+  autotune: auto                  # auto (mide hilos y núcleos una vez por modelo) | off | again (repetir)
+
+web:
+  headless: true
+  # searxng_url: http://127.0.0.1:8888   # búsqueda 100 % autoalojada (opcional)
+
+webui:
+  theme: forja                    # forja | grafito | fiordo | papel | terminal | holograma | contraste | (los tuyos)
+  theme_mode: auto                # auto (sigue al sistema) | light | dark
+  themes_dir: data/themes         # temas propios en JSON (ver docs/TEMAS.md)
+  avatar: ""                      # vacío = grafo de conocimiento animado; o ruta a una imagen tuya

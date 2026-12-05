@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeForge</title>
+<style>
+:root{--bg:#f6f5f2;--panel:#fff;--panel2:#efede8;--ink:#1d1c1a;--mute:#6b6862;--line:#dedad2;
+  --acc:#c2551f;--acc-ink:#fff;--ok:#2f7d4f;--bad:#b3362c;--warn:#a86b00;--info:#2b5f9e;
+  --mono:ui-monospace,"JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--purple:#7a5cc4;--radius:12px;--radius-sm:8px;
+  color-scheme:light dark;}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--panel:#1d1c1a;--panel2:#262522;--ink:#ecebe7;
+  --mute:#9b978f;--line:#34322e;--acc:#e0743c;--ok:#5cb57f;--bad:#e06a5e;--warn:#e0a83c;--info:#6d9fdc;--purple:#a58ef0;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);transition:background .2s,color .2s}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);
+  background:var(--panel);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.brand i{width:12px;height:12px;border-radius:3px;background:var(--acc);display:inline-block;transform:rotate(45deg)}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--mute);padding:7px 12px;border-radius:var(--radius-sm);cursor:pointer;font:inherit}
+nav button.on{background:var(--panel2);color:var(--ink);font-weight:600}
+.hright{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.status{display:flex;gap:6px;font-size:12.5px;color:var(--mute);flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--mute)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.run{background:var(--acc);animation:p 1s infinite}
+@keyframes p{50%{opacity:.3}}
+main{max-width:1100px;margin:0 auto;padding:18px}
+section{display:none}section.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px}
+textarea,input,select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:9px 11px;font:inherit}
+textarea{resize:vertical}textarea.code{font:13px/1.45 var(--mono);min-height:340px;tab-size:2}
+button.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:var(--radius-sm);padding:9px 16px;font:inherit;
+  font-weight:600;cursor:pointer}
+button.btn.ghost{background:var(--panel2);color:var(--ink)}button.btn.danger{background:var(--bad)}
+button.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.muted{color:var(--mute)}.small{font-size:13px}
+#log{display:flex;flex-direction:column;gap:8px}
+.ev{border-left:3px solid var(--line);padding:6px 12px;background:var(--panel);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.ev.plan{border-color:var(--info)}.ev.act{border-color:var(--acc)}.ev.ok{border-color:var(--ok)}
+.ev.fail{border-color:var(--bad)}.ev.verify{border-color:var(--warn)}.ev.reflect{border-color:var(--purple)}
+.ev.q{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--panel))}
+.ev.end{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--panel))}
+.ev.end.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--panel))}
+.ev .k{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);font-weight:600}
+.chip{font:12px var(--mono);background:var(--panel2);border-radius:5px;padding:1px 7px}
+pre{font:12.5px/1.45 var(--mono);background:var(--panel2);padding:10px;border-radius:var(--radius-sm);overflow:auto;
+  max-height:420px;white-space:pre-wrap;word-break:break-word;margin:6px 0 0}
+details summary{cursor:pointer;color:var(--mute);font-size:13px}
+.thumbs img{max-width:260px;max-height:170px;border-radius:6px;border:1px solid var(--line);margin:6px 6px 0 0;cursor:zoom-in}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+label.f{display:block;font-size:13px;color:var(--mute)}label.f>*{margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.badge{font-size:11px;border-radius:5px;padding:1px 6px;border:1px solid var(--line);white-space:nowrap}
+.badge.host{color:var(--bad);border-color:var(--bad)}.badge.sandbox{color:var(--ok);border-color:var(--ok)}
+.badge.plugin{color:var(--acc);border-color:var(--acc)}
+.files a{color:var(--ink);text-decoration:none;cursor:pointer}.files a:hover{color:var(--acc)}
+.attach{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.attach span{font-size:12px;background:var(--panel2);border-radius:6px;padding:2px 8px}
+dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);
+  width:min(900px,94vw);padding:16px}
+dialog::backdrop{background:#0008}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:9px 16px;border-radius:var(--radius-sm);font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+.brand canvas,.brand img{width:26px;height:26px;display:block}
+.brand img{border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+.taskrow{display:flex;gap:16px;align-items:stretch}
+.taskrow .grow{min-width:0}
+.avatar{flex:0 0 132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.avatar canvas,.avatar img{width:120px;height:120px;display:block}
+.avatar img{border-radius:50%;object-fit:cover;border:2px solid var(--acc)}
+.avatar .st{font-size:12px;color:var(--mute);text-align:center;line-height:1.25;min-height:2.5em;max-width:132px;overflow-wrap:anywhere}
+.avatar .st b{color:var(--ink);font-weight:600}
+@media (max-width:640px){.avatar{flex-basis:76px}.avatar canvas,.avatar img{width:72px;height:72px}.avatar .st{display:none}}
+.themebar{display:flex;gap:6px;align-items:center}
+.themebar select{width:auto;max-width:150px;padding:4px 6px;font-size:13px;border-radius:var(--radius-sm)}
+.iconbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:4px 9px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.iconbtn:disabled{opacity:.45;cursor:default}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.tcard{border:2px solid var(--line);border-radius:var(--radius);padding:0;overflow:hidden;cursor:pointer;
+  background:var(--panel);color:var(--ink);text-align:left;font:inherit}
+.tcard.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.tcard .pv{padding:12px;display:flex;flex-direction:column;gap:7px;min-height:96px}
+.tcard .pv .bar{height:7px;border-radius:4px}
+.tcard .pv .row{display:flex;gap:6px;align-items:center}
+.tcard .pv .b{font-size:11px;padding:3px 9px;font-weight:600}
+.tcard .pv .dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}
+.tcard .meta{padding:9px 12px;border-top:1px solid var(--line)}
+.tcard .meta b{display:block;font-size:14px}.tcard .meta span{font-size:12px;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden}
+.seg button{background:var(--panel);color:var(--mute);border:0;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--acc-ink)}.seg button:disabled{opacity:.45;cursor:default}
+/* ---- efectos opcionales de los temas (se activan con "effects" en el JSON del tema) ---- */
+.fx-grid body{background-image:
+  radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 60%),
+  linear-gradient(color-mix(in srgb,var(--acc) 7%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--acc) 7%,transparent) 1px,transparent 1px);
+  background-size:100% 100%,36px 36px,36px 36px;background-attachment:fixed}
+.fx-grid .card,.fx-grid .ev,.fx-grid header{background:color-mix(in srgb,var(--panel) 86%,transparent);backdrop-filter:blur(3px)}
+.fx-glow .card,.fx-glow header,.fx-glow dialog{box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 22%,transparent),
+  0 0 22px color-mix(in srgb,var(--acc) 9%,transparent)}
+.fx-glow .card,.fx-glow header,.fx-glow dialog,.fx-glow textarea,.fx-glow input,.fx-glow select{border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.fx-glow button.btn:not(:disabled){box-shadow:0 0 14px color-mix(in srgb,var(--acc) 45%,transparent)}
+.fx-glow .brand,.fx-glow h2{text-shadow:0 0 10px color-mix(in srgb,var(--acc) 55%,transparent)}
+.fx-glow .brand i{box-shadow:0 0 10px var(--acc)}
+.fx-glow .ev.fail{box-shadow:inset 3px 0 12px -6px var(--bad)}.fx-glow .ev.ok{box-shadow:inset 3px 0 12px -6px var(--ok)}
+.fx-glow .dot.ok,.fx-glow .dot.run{box-shadow:0 0 7px currentColor;color:var(--acc)}
+.fx-glow textarea:focus,.fx-glow input:focus,.fx-glow select:focus{outline:none;box-shadow:0 0 0 1px var(--acc),0 0 14px color-mix(in srgb,var(--acc) 30%,transparent)}
+.fx-corners .card{position:relative}
+.fx-corners .card::before,.fx-corners .card::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;
+  border:2px solid var(--acc);opacity:.85}
+.fx-corners .card::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.fx-corners .card::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.fx-caps h2,.fx-caps .ev .k,.fx-caps nav button,.fx-caps .brand,.fx-caps th,.fx-caps label.f{text-transform:uppercase;letter-spacing:.12em}
+.fx-caps h2{font-size:13px}
+.fx-caps nav button{letter-spacing:.05em;font-size:12.5px;padding:7px 8px}.fx-caps .brand{letter-spacing:.08em}
+.fx-scanlines body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+@media (prefers-reduced-transparency:reduce){.fx-scanlines body::after{display:none}}
+@media print{.fx-scanlines body::after{display:none}}
+@media (max-width:640px){main{padding:12px}header{padding:8px 12px;position:static}.hright{margin-left:0;width:100%;justify-content:flex-start}}
+.tablewrap{overflow-x:auto}
+/* ---- chat ---- */
+.chatbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chatbar select{flex:1;min-width:150px;width:auto}
+#chatMsgs{display:flex;flex-direction:column;gap:10px;min-height:240px;max-height:calc(100vh - 330px);overflow-y:auto;padding:4px 2px}
+.msg{max-width:88%;padding:9px 13px;border-radius:var(--radius);line-height:1.5;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:4px;white-space:pre-wrap}
+.msg.assistant{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:4px}
+.msg.assistant p{margin:.35em 0}.msg.assistant pre{max-height:360px}.msg.assistant ul,.msg.assistant ol{margin:.3em 0;padding-left:1.3em}
+.msg.assistant h1,.msg.assistant h2,.msg.assistant h3{font-size:15px;margin:.5em 0 .3em}
+.msg code{font:12.5px var(--mono);background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1px 4px;border-radius:4px}
+.msg .meta{font-size:11.5px;color:var(--mute);margin-top:6px}
+.msg.user .meta{color:color-mix(in srgb,var(--acc-ink) 75%,transparent)}
+.msg.sys{align-self:center;background:none;color:var(--mute);font-size:12.5px;padding:2px}
+.tokbar{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin-top:8px}
+.tokbar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.chatin{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.chatin textarea{flex:1;min-height:46px;max-height:40vh}
+/* ---- grafo ---- */
+#kgCanvas{width:100%;height:380px;display:block;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);touch-action:none;cursor:grab}
+.kglegend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:6px}
+.kglegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0}
+.kgcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mdactive{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.mdactive>div{border:1px solid var(--line);border-radius:var(--radius-sm);padding:7px 10px;background:var(--panel2);font-size:13px}
+.mdactive b{display:block;font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.mdactive .nm{word-break:break-all}
+#mdRows select{padding:4px 6px;font-size:12.5px;max-width:190px}
+#mdCard table{min-width:640px}#mdCard .row select{max-width:160px}#mdCard .row input.grow{min-width:190px}
+.mdbar{height:5px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:3px}.mdbar i{display:block;height:100%;background:var(--acc)}
+@media (max-width:760px){.kgcols{grid-template-columns:1fr}#kgCanvas{height:300px}}
+.catchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.catchips button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.catchips button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+</style>
+<style id="themeStyle"></style>
+<script>/* pinta el último tema usado antes de cargar nada (sin parpadeo) */
+try{var c=JSON.parse(localStorage.getItem("cf_theme")||"null");if(c&&c.css){document.getElementById("themeStyle").textContent=c.css;
+(c.fx||[]).forEach(function(f){document.documentElement.classList.add("fx-"+f)})}}catch(e){}</script>
+</head>
+<body>
+<header>
+  <div class="brand"><span id="brandAvatar"><canvas id="miniGraph" width="26" height="26" aria-hidden="true"></canvas></span>CodeForge</div>
+  <nav>
+    <button data-tab="chat" class="on">Chat</button>
+    <button data-tab="task">Tarea</button>
+    <button data-tab="config">Configuración</button>
+    <button data-tab="tools">Herramientas</button>
+    <button data-tab="memory">Memoria</button>
+    <button data-tab="files">Workspace</button>
+  </nav>
+  <div class="hright">
+  <div class="status" id="status"></div>
+  <div class="themebar">
+    <select id="themeSel" title="Tema visual" aria-label="Tema visual"></select>
+    <button class="iconbtn" id="modeBtn" title="Modo automático (pulsa para cambiar)" aria-label="Modo claro u oscuro">◐</button>
+  </div>
+  </div>
+</header>
+
+<main>
+<!-- ======================= CHAT ======================= -->
+<section id="chat" class="on">
+  <div class="card">
+    <div class="chatbar">
+      <select id="convSel" aria-label="Conversación"></select>
+      <button class="iconbtn" id="convNew" title="Nueva conversación">＋ Nueva</button>
+      <button class="iconbtn" id="convMore" title="Más opciones">⋯</button>
+    </div>
+    <div class="row small muted" id="convMenu" style="display:none;margin-top:8px">
+      <button class="iconbtn" id="convRename">Renombrar</button>
+      <button class="iconbtn" id="convLearn" title="Extrae conocimiento de toda la conversación y lo guarda en el grafo">🧠 Aprender de esta conversación</button>
+      <button class="iconbtn" id="convExport">Exportar .md</button>
+      <button class="iconbtn" id="convDel" style="color:var(--bad)">Borrar</button>
+    </div>
+    <div class="tokbar" title="Uso del contexto del modelo"><i id="tokFill" style="width:0"></i></div>
+    <div class="small muted" id="tokInfo" style="margin-top:4px">Pregunta lo que quieras. Escribe <code>/ayuda</code> para ver los comandos.</div>
+  </div>
+  <div class="card">
+    <div id="chatMsgs"><div class="msg sys">Empieza una conversación: pregunta, pide que te enseñe algo o cuéntale cosas para que aprenda.</div></div>
+    <div class="small muted" id="chatLive" style="min-height:1.4em;margin-top:6px"></div>
+    <div class="chatin">
+      <textarea id="chatIn" rows="2" placeholder="Escribe un mensaje… (Enter envía, Mayús+Enter nueva línea)"></textarea>
+      <button class="btn" id="chatSend">Enviar</button>
+    </div>
+    <div class="row small muted" style="margin-top:6px;gap:12px">
+      <span>Atajos:</span><a href="#" data-cmd="/aprende ">/aprende</a><a href="#" data-cmd="/memoria ">/memoria</a>
+      <a href="#" data-cmd="/olvida ">/olvida</a><a href="#" data-cmd="/resumen">/resumen</a><a href="#" data-cmd="/modelos">/modelos</a>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= TAREA ======================= -->
+<section id="task">
+  <div class="card taskrow">
+    <div class="avatar" id="avatarBox" title="Cada nodo es conocimiento que el agente ha aprendido">
+      <canvas id="bigGraph" width="120" height="120" role="img" aria-label="Avatar del agente: grafo de conocimiento"></canvas>
+      <div class="st" id="avatarState"><b>En espera</b></div>
+    </div>
+    <div class="grow">
+    <textarea id="goal" rows="3" placeholder="Describe la tarea: «crea una API REST de tareas con FastAPI, SQLite y tests»…"></textarea>
+    <div class="attach" id="attachList"></div>
+    <div class="row" style="margin-top:10px">
+      <label class="btn ghost" style="padding:9px 14px;border-radius:var(--radius-sm);cursor:pointer">📎 Imagen
+        <input type="file" id="imgInput" accept="image/*" multiple hidden></label>
+      <span class="muted small grow">Ctrl+Enter para lanzar</span>
+      <button class="btn danger" id="stopBtn" disabled>Detener</button>
+      <button class="btn" id="runBtn">Ejecutar</button>
+    </div>
+    </div>
+  </div>
+  <div id="log"></div>
+</section>
+
+<!-- ======================= CONFIG ======================= -->
+<section id="config">
+  <div class="card">
+    <div class="row"><h2 class="grow">Apariencia</h2>
+      <div class="seg" id="modeSeg"><button data-m="auto">◐ Auto</button><button data-m="light">☀ Claro</button><button data-m="dark">☾ Oscuro</button></div></div>
+    <div class="themes" id="themeCards" style="margin-top:12px"></div>
+    <p class="muted small" id="themeHelp" style="margin:12px 0 0"></p>
+  </div>
+  <div class="card" id="mdCard">
+    <div class="row"><h2 class="grow">Modelos</h2><span class="muted small" id="mdStats"></span>
+      <button class="btn ghost" id="mdReload">Re-escanear</button>
+      <button class="btn" id="mdApply" title="Reinicia llama-server con los modelos de lenguaje, visión y embeddings activos">Aplicar y reiniciar</button></div>
+    <p class="muted small" style="margin:0 0 10px">Todos tus modelos: lenguaje, visión, embeddings, imagen, LoRA, ControlNet, VAE,
+      codificadores de texto, escalado y voz. El tipo se reconoce leyendo la cabecera de cada fichero (puedes corregirlo).
+      Los de lenguaje, visión y embeddings se aplican con «Aplicar y reiniciar»; los de imagen, en la siguiente imagen.</p>
+    <h3>Activos</h3>
+    <div class="mdactive" id="mdActive"></div>
+    <div class="row" style="margin-top:12px"><input id="mdQ" class="grow" placeholder="Filtrar por nombre…">
+      <select id="mdKind" style="width:auto"><option value="">Todos los tipos</option></select></div>
+    <div class="tablewrap" style="max-height:440px;overflow:auto;margin-top:8px"><table>
+      <thead><tr><th>Modelo</th><th>Tipo</th><th>Detalles</th><th></th></tr></thead><tbody id="mdRows"></tbody></table></div>
+    <div class="kgcols" style="margin-top:12px">
+      <div>
+        <h3>Descargar</h3>
+        <div class="row"><input id="mdRepo" class="grow" placeholder="Busca en Hugging Face o pega un repo (usuario/repo)">
+          <select id="mdHfKind" style="width:auto"></select><button class="btn ghost" id="mdSearch">Buscar</button></div>
+        <div id="mdHf" class="small" style="max-height:240px;overflow:auto;margin-top:6px"></div>
+        <div class="row" style="margin-top:8px"><input id="mdUrl" class="grow" placeholder="…o una URL directa (Civitai u otra web)">
+          <select id="mdDlKind" style="width:auto"></select><button class="btn" id="mdDlUrl">Descargar</button></div>
+        <div id="mdJobs" class="small" style="margin-top:8px"></div>
+      </div>
+      <div>
+        <h3>Carpetas vigiladas</h3>
+        <div id="mdFolders" class="small"></div>
+        <div class="row" style="margin-top:6px"><input id="mdFolder" class="grow" placeholder="Añadir carpeta (p. ej. D:\ComfyUI\models)">
+          <button class="btn ghost" id="mdAddFolder">Añadir</button></div>
+        <h3>Importar un fichero</h3>
+        <div class="row"><input id="mdImport" class="grow" placeholder="Ruta del fichero (se copia a models/&lt;tipo&gt;/)">
+          <button class="btn ghost" id="mdImportBtn">Importar</button></div>
+        <h3>Probar la imagen</h3>
+        <div class="row"><input id="mdPrompt" class="grow" placeholder="Prompt (usa el modelo de imagen, LoRA, VAE y ControlNet activos)">
+          <button class="btn ghost" id="mdGen">Generar</button></div>
+        <div id="mdGenOut" class="small muted" style="margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="plCard">
+    <div class="row"><h2 class="grow">Dónde se carga cada componente</h2>
+      <button class="btn" id="plSave" title="Guarda y reinicia llama-server">Guardar y reiniciar</button></div>
+    <p class="muted small" style="margin:0 0 10px">VRAM es la memoria de la tarjeta gráfica (rápida, limitada); RAM, la del
+      equipo (más grande, más lenta). «Auto» deja que llama.cpp y stable-diffusion.cpp decidan. Lo de imagen se aplica en
+      la siguiente imagen.</p>
+    <div id="plAccel" hidden></div>
+    <div class="tablewrap"><table style="min-width:0"><thead><tr><th>Componente</th><th>Dónde</th></tr></thead>
+      <tbody id="plRows"></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2 class="grow">Modelo y servidor</h2>
+      <button class="btn ghost" id="startSrv">Arrancar llama-server</button></div>
+    <p class="muted small" id="hwInfo" hidden></p>
+    <div class="grid" id="cfgForm"></div>
+    <div class="row" style="margin-top:14px"><span class="muted small grow" id="cfgNote"></span>
+      <button class="btn" id="saveForm">Guardar cambios</button></div>
+  </div>
+  <div class="card" id="kgCard">
+    <div class="row"><h2 class="grow">Memoria en grafo</h2><span class="muted small" id="kgStats"></span>
+      <button class="btn ghost" id="kgReload">Actualizar</button></div>
+    <p class="muted small" style="margin:0 0 10px">Lo que CodeForge sabe: conceptos, hechos, personas, proyectos, preferencias,
+      lecciones y documentos, unidos por relaciones. El chat y el agente lo consultan y lo amplían solos; aquí puedes verlo y corregirlo.</p>
+    <div class="row"><input id="kgQ" class="grow" placeholder="Buscar en el grafo (vacío = los más importantes)…">
+      <select id="kgType" style="width:auto"><option value="">Todos los tipos</option></select>
+      <button class="btn ghost" id="kgFind">Buscar</button></div>
+    <canvas id="kgCanvas" style="margin-top:10px"></canvas>
+    <div class="kglegend" id="kgLegend"></div>
+    <div class="kgcols" style="margin-top:12px">
+      <div>
+        <h3>Nodos</h3>
+        <div style="max-height:320px;overflow:auto"><table><tbody id="kgNodes"></tbody></table></div>
+      </div>
+      <div>
+        <h3>Añadir conocimiento</h3>
+        <div class="row"><input id="kgLabel" class="grow" placeholder="Etiqueta (p. ej. «Proyecto NexusAI»)">
+          <select id="kgNewType" style="width:auto"></select></div>
+        <textarea id="kgContent" rows="2" placeholder="Descripción (opcional)" style="margin-top:6px"></textarea>
+        <div class="row" style="margin-top:6px"><span class="grow"></span><button class="btn" id="kgAdd">Añadir nodo</button></div>
+        <h3>Relacionar</h3>
+        <div class="row"><input id="kgSrc" class="grow" placeholder="Origen (etiqueta o #id)" list="kgList">
+          <input id="kgRel" style="max-width:140px" placeholder="relación" value="relacionado_con">
+          <input id="kgDst" class="grow" placeholder="Destino (etiqueta o #id)" list="kgList"></div>
+        <datalist id="kgList"></datalist>
+        <div class="row" style="margin-top:6px"><span class="grow"></span><button class="btn" id="kgLink">Crear relación</button></div>
+        <h3>Enseñar un texto</h3>
+        <textarea id="kgTeach" rows="3" placeholder="Pega un texto: el modelo extrae el conocimiento (si es muy largo, lo trocea y guarda como documento)"></textarea>
+        <div class="row" style="margin-top:6px"><span class="grow"></span><button class="btn" id="kgLearn">Aprender</button></div>
+      </div>
+    </div>
+    <h3>Mantenimiento</h3>
+    <div class="row">
+      <button class="btn ghost" id="kgExport">Exportar JSON</button>
+      <label class="btn ghost" style="padding:9px 14px;border-radius:var(--radius-sm);cursor:pointer">Importar JSON
+        <input type="file" id="kgImport" accept=".json,application/json" hidden></label>
+      <button class="btn ghost" id="kgFromMem" title="Lecciones, procedimientos y hechos de la memoria clásica">Importar memoria clásica</button>
+      <button class="btn ghost" id="kgPrune" title="Borra nodos débiles, sin relaciones ni usos">Olvidar lo irrelevante</button>
+      <button class="btn ghost" id="kgReembed" title="Tras cambiar de modelo">Recalcular embeddings</button>
+      <button class="btn danger" id="kgClear">Vaciar grafo</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row"><h2 class="grow">config.yaml</h2><span class="muted small" id="cfgPath"></span></div>
+    <textarea class="code" id="yaml" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:10px"><span class="muted small grow">Se guarda copia en config.yaml.bak</span>
+      <button class="btn ghost" id="reloadYaml">Recargar</button><button class="btn" id="saveYaml">Guardar YAML</button></div>
+  </div>
+</section>
+
+<!-- ======================= TOOLS ======================= -->
+<section id="tools">
+  <div class="card">
+    <div class="row"><h2 class="grow">Herramientas</h2>
+      <input id="toolFilter" placeholder="Filtrar…" style="max-width:240px"></div>
+    <div class="muted small" id="iaInfo"></div>
+    <div class="catchips" id="toolCats"></div>
+    <div id="loadErrors"></div>
+    <div class="tablewrap"><table><thead><tr><th>Nombre</th><th>Descripción</th><th>Ámbito</th><th>Uso</th></tr></thead>
+      <tbody id="toolRows"></tbody></table></div>
+  </div>
+  <div class="card"><h2>Plugins creados por el agente</h2><div id="plugins" class="muted small">—</div></div>
+</section>
+
+<!-- ======================= MEMORY ======================= -->
+<section id="memory">
+  <div class="card"><div class="row"><h2 class="grow">Lecciones aprendidas</h2>
+    <button class="btn ghost" id="memReload">Actualizar</button></div>
+    <table><thead><tr><th>Puntuación</th><th>Lección</th><th>Usos</th></tr></thead><tbody id="lessons"></tbody></table></div>
+  <div class="card"><h2>Procedimientos (skills)</h2><div id="skills" class="muted small">—</div></div>
+  <div class="card"><h2>Historial de tareas</h2>
+    <table><thead><tr><th>Fecha</th><th>Tarea</th><th>Estado</th><th>Pasos</th></tr></thead><tbody id="episodes"></tbody></table></div>
+  <div class="card"><h2>Fiabilidad de herramientas</h2>
+    <table><thead><tr><th>Herramienta</th><th>Éxitos</th><th>Fallos</th><th>Tiempo medio</th><th>Último error</th></tr></thead>
+      <tbody id="tstats"></tbody></table></div>
+</section>
+
+<!-- ======================= FILES ======================= -->
+<section id="files">
+  <div class="card">
+    <div class="row"><h2 class="grow">Workspace <span class="muted small" id="crumb"></span></h2>
+      <button class="btn ghost" id="filesUp">⬆ Subir</button><button class="btn ghost" id="filesReload">Actualizar</button></div>
+    <table class="files"><tbody id="fileRows"></tbody></table>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg">
+  <div class="row"><h2 class="grow" id="dlgTitle"></h2><button class="btn ghost" onclick="dlg.close()">Cerrar</button></div>
+  <div id="dlgBody"></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN = new URLSearchParams(location.search).get("token") || "";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const H = TOKEN ? {"X-Token": TOKEN} : {};
+async function api(path, body) {
+  const opt = body === undefined ? {headers: H} :
+    {method: "POST", headers: {...H, "Content-Type": "application/json"}, body: JSON.stringify(body)};
+  const r = await fetch(path, opt); const j = await r.json();
+  if (!r.ok || j.error) throw new Error(j.error || r.statusText); return j;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 2600); }
+
+// ---------------------------------------------------------- pestañas
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === b.dataset.tab));
+  ({chat: loadChat, config: () => { loadConfig(); loadGraph(); loadModels(); loadPlacement(); }, tools: loadTools, memory: loadMemory,
+    files: () => loadFiles(curDir)})[b.dataset.tab]?.();
+});
+
+// ---------------------------------------------------------- avatar: grafo de conocimiento
+// Esfera de nodos (distribución de Fibonacci) unidos a sus vecinos más cercanos, que gira y lanza
+// "pulsos" por las aristas mientras el agente trabaja. Toma los colores del tema activo.
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const STATES = {
+  idle:   {speed: .18, pulses: 0,   color: "acc",  label: "En espera"},
+  think:  {speed: .55, pulses: 2.5, color: "acc",  label: "Pensando…"},
+  act:    {speed: .85, pulses: 5,   color: "acc",  label: "Trabajando"},
+  verify: {speed: .45, pulses: 2,   color: "info", label: "Verificando"},
+  wait:   {speed: .12, pulses: .6,  color: "warn", label: "Esperando tu respuesta"},
+  ok:     {speed: .35, pulses: 1,   color: "ok",   label: "Terminado"},
+  bad:    {speed: .3,  pulses: .5,  color: "bad",  label: "Algo falló"},
+};
+class GraphAvatar {
+  constructor(canvas, opts = {}) {
+    this.c = canvas; this.ctx = canvas.getContext("2d"); this.small = !!opts.small;
+    this.rot = Math.random() * 6; this.tilt = .35; this.state = "idle"; this.flash = 0; this.pulses = []; this.last = 0;
+    this.resize(); this.readColors(); this.setNodes(this.small ? 14 : 28);
+    if (REDUCED) this.draw(0); else requestAnimationFrame(t => this.loop(t));
+  }
+  resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = this.c.clientWidth || this.c.width, h = this.c.clientHeight || this.c.height;
+    this.c.width = Math.round(w * dpr); this.c.height = Math.round(h * dpr); this.w = w; this.h = h;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  readColors() {
+    const cs = getComputedStyle(document.documentElement), g = k => cs.getPropertyValue("--" + k).trim() || "#888";
+    this.col = {acc: g("acc"), ink: g("ink"), mute: g("mute"), ok: g("ok"), bad: g("bad"), warn: g("warn"), info: g("info"), line: g("line")};
+    if (REDUCED) this.draw(0);
+  }
+  setNodes(n) {
+    if (n === this.n) return; this.n = n;
+    const pts = [], phi = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < n; i++) {
+      const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(1 - y * y), th = phi * i;
+      const j = this.small ? 0 : .12;  // ligera irregularidad: parece una red, no una pelota
+      pts.push([Math.cos(th) * r * (1 + (Math.random() - .5) * j), y * (1 + (Math.random() - .5) * j), Math.sin(th) * r * (1 + (Math.random() - .5) * j)]);
+    }
+    const edges = new Set(), k = this.small ? 2 : 3;
+    pts.forEach((p, i) => pts.map((q, j) => [j, (p[0]-q[0])**2 + (p[1]-q[1])**2 + (p[2]-q[2])**2]).filter(([j]) => j !== i)
+      .sort((a, b) => a[1] - b[1]).slice(0, k).forEach(([j]) => edges.add(i < j ? i + "-" + j : j + "-" + i)));
+    this.pts = pts; this.edges = [...edges].map(e => e.split("-").map(Number)); this.pulses = [];
+    this.hub = Math.floor(Math.random() * n);
+  }
+  setState(s) { if (STATES[s]) { this.state = s; if (s === "bad" || s === "ok") this.flash = 1; if (REDUCED) this.draw(0); } }
+  project(p) {
+    const cr = Math.cos(this.rot), sr = Math.sin(this.rot), ct = Math.cos(this.tilt), st = Math.sin(this.tilt);
+    let x = p[0] * cr - p[2] * sr, z = p[0] * sr + p[2] * cr, y = p[1];
+    const y2 = y * ct - z * st; z = y * st + z * ct;
+    const R = Math.min(this.w, this.h) * (this.small ? .40 : .38), f = 2.6 / (2.6 + z);
+    return [this.w / 2 + x * R * f, this.h / 2 + y2 * R * f, z];
+  }
+  loop(t) {
+    const dt = Math.min(.05, (t - (this.last || t)) / 1000); this.last = t;
+    const S = STATES[this.state];
+    this.rot += dt * S.speed; this.tilt = .35 + Math.sin(t / 4000) * .12;
+    if (!this.small && Math.random() < S.pulses * dt && this.edges.length) {
+      const e = this.edges[Math.floor(Math.random() * this.edges.length)];
+      this.pulses.push({e: Math.random() < .5 ? e : [e[1], e[0]], p: 0});
+    }
+    this.pulses.forEach(p => p.p += dt * 1.6); this.pulses = this.pulses.filter(p => p.p < 1);
+    this.flash = Math.max(0, this.flash - dt * .8);
+    this.draw(t); requestAnimationFrame(tt => this.loop(tt));
+  }
+  draw(t) {
+    const x = this.ctx, C = this.col, S = STATES[this.state], hue = C[S.color] || C.acc;
+    x.clearRect(0, 0, this.w, this.h);
+    const P = this.pts.map(p => this.project(p));
+    if (!this.small) {  // halo
+      const g = x.createRadialGradient(this.w/2, this.h/2, 2, this.w/2, this.h/2, this.w/2);
+      g.addColorStop(0, hue); g.addColorStop(1, "transparent");
+      x.globalAlpha = .14; x.fillStyle = g; x.fillRect(0, 0, this.w, this.h);
+    }
+    x.lineWidth = this.small ? .8 : 1;
+    for (const [a, b] of this.edges) {
+      const depth = (2 - (P[a][2] + P[b][2]) / 2) / 3;
+      x.globalAlpha = .12 + .55 * depth * depth; x.strokeStyle = hue;
+      x.beginPath(); x.moveTo(P[a][0], P[a][1]); x.lineTo(P[b][0], P[b][1]); x.stroke();
+    }
+    for (const pu of this.pulses) {
+      const A = P[pu.e[0]], B = P[pu.e[1]], px = A[0] + (B[0] - A[0]) * pu.p, py = A[1] + (B[1] - A[1]) * pu.p;
+      x.globalAlpha = 1 - Math.abs(pu.p - .5); x.fillStyle = C.ink; x.beginPath(); x.arc(px, py, 1.8, 0, 7); x.fill();
+    }
+    P.forEach((p, i) => {
+      const depth = (1 - p[2]) / 2, hub = i === this.hub && !this.small;
+      const r = (this.small ? 1.3 : 1.6) + depth * (this.small ? 1.1 : 2.2) + (hub ? 2 + Math.sin(t / 300) : 0);
+      x.globalAlpha = .35 + .65 * depth; x.fillStyle = hub ? C.ink : hue;
+      x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fill();
+    });
+    if (this.flash > 0 && !this.small) {
+      x.globalAlpha = this.flash * .5; x.strokeStyle = hue; x.lineWidth = 2;
+      x.beginPath(); x.arc(this.w/2, this.h/2, this.w * (.42 + (1 - this.flash) * .08), 0, 7); x.stroke();
+    }
+    x.globalAlpha = 1;
+  }
+}
+const cfAvatars = [];
+try {
+  cfAvatars.push(new GraphAvatar($("#miniGraph"), {small: true}), new GraphAvatar($("#bigGraph")));
+} catch (e) { /* sin canvas: sin avatar */ }
+let avatarTimer = null;
+function avatarState(s, detail) {
+  cfAvatars.forEach(a => a.setState(s));
+  clearTimeout(avatarTimer);
+  $("#avatarState").innerHTML = `<b>${esc(STATES[s].label)}</b>${detail ? "<br>" + esc(detail) : ""}`;
+  if (s === "ok" || s === "bad") avatarTimer = setTimeout(() => avatarState("idle"), 6000);
+}
+let customAvatar = null;
+function updateAvatar(status) {
+  const k = status.knowledge || {}, known = (k.lessons || 0) + (k.skills || 0) * 2;
+  if (cfAvatars[1]) cfAvatars[1].setNodes(Math.min(96, 28 + known));
+  $("#avatarBox").title = `Conocimiento: ${k.lessons || 0} lecciones, ${k.skills || 0} procedimientos, ${k.episodes || 0} tareas`;
+  if (status.avatar !== customAvatar) {  // imagen propia configurada en webui.avatar
+    customAvatar = status.avatar;
+    const src = customAvatar ? customAvatar + (TOKEN ? "?token=" + TOKEN : "") : null;
+    $("#bigGraph").style.display = src ? "none" : ""; $("#miniGraph").style.display = src ? "none" : "";
+    document.querySelectorAll(".customav").forEach(i => i.remove());
+    if (src) {
+      $("#bigGraph").insertAdjacentHTML("afterend", `<img class="customav" src="${esc(src)}" alt="Avatar">`);
+      $("#miniGraph").insertAdjacentHTML("afterend", `<img class="customav" src="${esc(src)}" alt="">`);
+    }
+  }
+}
+
+// ---------------------------------------------------------- temas
+let THEMES = {}, curTheme = "forja", curMode = "auto";
+const MODE_ICON = {auto: "◐", light: "☀", dark: "☾"}, MODE_NAME = {auto: "automático (sistema)", light: "claro", dark: "oscuro"};
+function themeCSS(t, mode) {
+  const vars = o => Object.entries(o || {}).map(([k, v]) => `--${k}:${v}`).join(";");
+  const common = `--radius:${t.radius}px;--radius-sm:${t.radius_sm}px` +
+    (t.fonts.sans ? `;--sans:${t.fonts.sans}` : "") + (t.fonts.mono ? `;--mono:${t.fonts.mono}` : "");
+  const one = (pal, scheme) => `:root{${vars(pal)};${common};color-scheme:${scheme}}`;
+  if (!(t.light && t.dark)) return one(t.light || t.dark, t.light ? "light" : "dark");
+  if (mode === "light") return one(t.light, "light");
+  if (mode === "dark") return one(t.dark, "dark");
+  return one(t.light, "light") + `@media (prefers-color-scheme:dark){${one(t.dark, "dark")}}`;
+}
+const fixedScheme = t => (t.light && t.dark) ? null : (t.light ? "light" : "dark");
+function applyTheme(name, mode, save) {
+  const t = THEMES[name] || THEMES.forja || Object.values(THEMES)[0]; if (!t) return;
+  curTheme = t.name; curMode = mode;
+  const css = themeCSS(t, mode);
+  $("#themeStyle").textContent = css;
+  const root = document.documentElement;
+  [...root.classList].filter(c => c.startsWith("fx-")).forEach(c => root.classList.remove(c));
+  (t.effects || []).forEach(f => root.classList.add("fx-" + f));
+  cfAvatars.forEach(a => a.readColors());
+  try { localStorage.setItem("cf_theme", JSON.stringify({name: t.name, mode, css, fx: t.effects || []})); } catch (e) {}
+  const fixed = fixedScheme(t);
+  $("#themeSel").value = t.name;
+  $("#modeBtn").textContent = fixed ? MODE_ICON[fixed] : MODE_ICON[mode];
+  $("#modeBtn").title = fixed ? `Este tema es siempre ${MODE_NAME[fixed]}` : `Modo ${MODE_NAME[mode]} (pulsa para cambiar)`;
+  $("#modeBtn").disabled = !!fixed;
+  document.querySelectorAll("#modeSeg button").forEach(b => { b.disabled = !!fixed; b.classList.toggle("on", !fixed && b.dataset.m === mode); });
+  document.querySelectorAll(".tcard").forEach(c => c.classList.toggle("on", c.dataset.t === t.name));
+  if (save) api("/api/theme", {theme: t.name, mode}).catch(e => toast(e.message));
+}
+function previewPalette(t) {
+  const dark = curMode === "dark" || (curMode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  return (dark ? t.dark : t.light) || t.light || t.dark;
+}
+function drawThemeCards() {
+  $("#themeCards").innerHTML = Object.values(THEMES).map(t => {
+    const p = previewPalette(t), r = t.radius_sm, fx = t.effects || [];
+    const glow = fx.includes("glow") ? `box-shadow:0 0 12px ${p.acc}` : "";
+    const grid = fx.includes("grid") ? `;background-image:linear-gradient(${p.line} 1px,transparent 1px),linear-gradient(90deg,${p.line} 1px,transparent 1px);background-size:18px 18px` : "";
+    return `<button class="tcard" data-t="${esc(t.name)}" style="border-radius:${t.radius}px">
+      <div class="pv" style="background:${p.bg}${grid};font-family:${esc(t.fonts.sans || "inherit")}">
+        <div class="bar" style="background:${p.ink};width:55%;opacity:.85"></div>
+        <div class="bar" style="background:${p.mute};width:80%;opacity:.6"></div>
+        <div class="row"><span class="b" style="background:${p.acc};color:${p["acc-ink"]};border-radius:${r}px;${glow}">Ejecutar</span>
+          <span class="b" style="background:${p.panel2};color:${p.ink};border-radius:${r}px">Detener</span></div>
+        <div class="dots">${["ok", "warn", "bad", "info", "purple"].map(k => `<i style="background:${p[k]}"></i>`).join("")}</div>
+      </div>
+      <div class="meta"><b>${esc(t.label)}${t.source === "user" ? " · propio" : ""}</b><span>${esc(t.description)}</span></div></button>`;
+  }).join("");
+  document.querySelectorAll(".tcard").forEach(c => c.onclick = () => applyTheme(c.dataset.t, curMode, true));
+  document.querySelectorAll(".tcard").forEach(c => c.classList.toggle("on", c.dataset.t === curTheme));
+}
+async function loadThemes() {
+  try {
+    const r = await api("/api/themes");
+    THEMES = Object.fromEntries(r.themes.map(t => [t.name, t]));
+    $("#themeSel").innerHTML = r.themes.map(t => `<option value="${esc(t.name)}">${esc(t.label)}</option>`).join("");
+    const errs = Object.entries(r.errors || {});
+    $("#themeHelp").innerHTML = `Añade tus propios temas como ficheros <code>.json</code> en <code>${esc(r.user_dir)}</code> ` +
+      `(ver <code>docs/TEMAS.md</code>). Se guardan como predeterminados para todos tus navegadores.` +
+      (errs.length ? `<br><span style="color:var(--bad)">Temas con errores: ${errs.map(([f, e]) => esc(f + ": " + e)).join("; ")}</span>` : "");
+    curTheme = r.default; curMode = r.mode;
+    drawThemeCards();
+    applyTheme(r.default, r.mode, false);
+  } catch (e) { /* sin servidor: se queda el tema en caché */ }
+}
+$("#themeSel").onchange = e => applyTheme(e.target.value, curMode, true);
+$("#modeBtn").onclick = () => { const order = ["auto", "light", "dark"]; applyTheme(curTheme, order[(order.indexOf(curMode) + 1) % 3], true); drawThemeCards(); };
+document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => { applyTheme(curTheme, b.dataset.m, true); drawThemeCards(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (curMode === "auto") { drawThemeCards(); cfAvatars.forEach(a => a.readColors()); } });
+loadThemes();
+
+// ---------------------------------------------------------- estado
+let running = false;
+async function refreshStatus() {
+  try {
+    const s = await api("/api/status");
+    running = s.running;
+    updateAvatar(s);
+    const fl = s.freellmapi;
+    const flPill = fl ? `<span class="pill" title="${esc(fl.error || (fl.url + (fl.route ? " · " + fl.route : "")))}"><span class="dot ${fl.up && fl.auth ? "ok" : "bad"}"></span>FreeLLMAPI${fl.up && fl.auth ? ` · ${fl.ready} modelos` : (fl.up ? " · falta clave" : " · no responde")}${fl.active === "local" ? " → local" : ""}</span>` : "";
+    const srv = flPill + (s.backend === "server" || (fl && !(fl.up && fl.auth)) ? `<span class="pill"><span class="dot ${s.server_up ? "ok" : "bad"}"></span>llama-server</span>` : "");
+    $("#status").innerHTML = `${srv}
+      <span class="pill"><span class="dot ${s.model_exists ? "ok" : "bad"}"></span>${esc(s.model)}${s.vision ? " · 👁" : ""}</span>
+      <span class="pill" title="${esc((s.sandbox_info?.features || []).join(' · '))}">📦 ${esc(s.sandbox)}</span>
+      ${s.hardware ? `<span class="pill" title="${esc(s.hardware.summary || "")}">⚡ ${esc(s.hardware.accelerator || "")}</span>` : ""}
+      <span class="pill">anfitrión: ${esc(s.safety)}</span>
+      <span class="pill"><span class="dot ${s.running ? "run" : ""}"></span>${s.running ? "trabajando" : "en espera"}</span>`;
+    $("#runBtn").disabled = s.running; $("#stopBtn").disabled = !s.running;
+    const hw = s.hardware, hi = $("#hwInfo");
+    hi.hidden = !hw;
+    if (hw) hi.innerHTML = [["Hardware", hw.summary], ["Acelerador", hw.accelerator], ["Detalle", hw.notes]]
+      .filter(([, v]) => v).map(([k, v]) => `<b>${k}:</b> ${esc(v)}`).join("<br>");
+  } catch (e) { $("#status").innerHTML = `<span class="pill"><span class="dot bad"></span>sin conexión</span>`; }
+}
+setInterval(refreshStatus, 5000); refreshStatus();
+
+// ---------------------------------------------------------- tarea
+let attachments = [];
+$("#imgInput").onchange = async e => {
+  for (const f of e.target.files) {
+    const r = await fetch("/api/upload", {method: "POST", headers: {...H, "X-Filename": encodeURIComponent(f.name)}, body: f});
+    const j = await r.json(); attachments.push(j.path);
+    $("#attachList").insertAdjacentHTML("beforeend", `<span>🖼 ${esc(j.name)}</span>`);
+  }
+  e.target.value = "";
+};
+async function run() {
+  const goal = $("#goal").value.trim(); if (!goal) return;
+  try { await api("/api/run", {goal, images: attachments}); attachments = []; $("#attachList").innerHTML = ""; refreshStatus(); }
+  catch (e) { toast(e.message); }
+}
+$("#runBtn").onclick = run;
+$("#goal").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); });
+$("#stopBtn").onclick = () => api("/api/stop", {}).then(() => toast("Se detendrá tras el paso actual"));
+
+const log = $("#log");
+function addEv(cls, html) { log.insertAdjacentHTML("beforeend", `<div class="ev ${cls}">${html}</div>`);
+  if (innerHeight + scrollY >= document.body.scrollHeight - 300) scrollTo(0, document.body.scrollHeight); }
+function imgs(list) { return (list || []).length ? `<div class="thumbs">${list.map(p =>
+  `<img src="/api/image?path=${encodeURIComponent(p)}${TOKEN ? "&token=" + TOKEN : ""}" onclick="window.open(this.src)">`).join("")}</div>` : ""; }
+function pre(text, open) { return `<details ${open ? "open" : ""}><summary>ver detalle</summary><pre>${esc(text)}</pre></details>`; }
+
+function avatarFromEvent(e) {
+  const d = e.data;
+  switch (e.kind) {
+    case "task_start": case "recall": case "plan": return avatarState("think", e.kind === "plan" ? "planificando" : "");
+    case "act": return d.action === "finish" ? avatarState("verify") : avatarState("act", d.action);
+    case "observe": if (!d.ok) cfAvatars.forEach(a => a.flash = .7); return avatarState("think");
+    case "verify": return avatarState(d.ok ? "think" : "act", d.ok ? "aprendiendo" : "corrigiendo");
+    case "reflect": return avatarState("think", "aprendiendo");
+    case "confirm": case "ask": return avatarState("wait");
+    case "answered": return avatarState("act");
+    case "task_end": return avatarState(d.status === "done" ? "ok" : "bad", d.status === "done" ? "" : d.status);
+  }
+}
+function render(e) {
+  const d = e.data;
+  if (e.kind.startsWith("chat_")) { if (e.id >= replayUntil) chatEvent(e); return; }
+  if (e.kind === "model_download") { mdJob(d); return; }
+  if ((e.kind === "confirm" || e.kind === "ask") && chatBusy && !running) {  // permiso pedido desde el chat
+    $("#typing")?.insertAdjacentHTML("beforebegin", `<div class="msg sys" style="align-self:stretch;text-align:left">
+      ${e.kind === "confirm" ? "⚠ <b>Permiso requerido</b>" : "❓"} ${esc(d.text)}
+      <div class="row" id="q_${d.id}" style="margin-top:6px">${e.kind === "confirm"
+        ? `<button class="btn danger" onclick="answer('${d.id}',false)">Denegar</button><button class="btn" onclick="answer('${d.id}',true)">Permitir</button>`
+        : `<input class="grow" id="a_${d.id}"><button class="btn" onclick="answer('${d.id}', document.getElementById('a_${d.id}').value)">Responder</button>`}</div></div>`);
+    scrollChat(); return;
+  }
+  if (e.id >= replayUntil) avatarFromEvent(e);
+  switch (e.kind) {
+    case "task_start": log.innerHTML = ""; addEv("plan", `<div class="k">Tarea</div><b>${esc(d.goal)}</b>${imgs(d.images)}`); break;
+    case "status": addEv("", `<span class="muted small">${esc(d.text)}</span>`); break;
+    case "recall": addEv("", `<span class="muted small">🧠 ${d.lessons} lecciones y ${d.skills} procedimientos relevantes recuperados</span>`); break;
+    case "plan": addEv("plan", `<div class="k">Plan</div><div class="small muted">${esc(d.analysis)}</div>
+      <ol>${(d.steps || []).map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+      <div class="small"><b>Criterios:</b> ${(d.success_criteria || []).map(esc).join(" · ")}</div>`); break;
+    case "act": if (d.action === "finish") break;
+      addEv("act", `<div class="k">Acción</div><div>${esc(d.thought)}</div>
+      <div style="margin-top:4px"><span class="chip">${esc(d.action)}</span></div>${pre(JSON.stringify(d.args, null, 2))}`); break;
+    case "observe": if (d.action === "finish") break;
+      addEv(d.ok ? "ok" : "fail", `<div class="k">${d.ok ? "✓ Resultado" : "✗ Error"} · paso ${d.step} · ${esc(d.action)}</div>
+      ${pre(d.result, !d.ok)}${imgs(d.images)}`); break;
+    case "verify": addEv("verify", `<div class="k">Verificación</div>${d.ok ? "Superada ✓" : pre(d.feedback, true)}
+      ${(d.evidence || []).length ? `<div class="small muted">Comprobado: ${(d.evidence || []).map(esc).join(" · ")}</div>` : ""}`); break;
+    case "stuck": addEv("fail", `<div class="k">🔁 Bucle detectado</div><div class="small">${esc(d.message)}</div>`); break;
+    case "commit": addEv("", `<span class="muted small">📦 Commit git: codeforge: ${esc(d.message)}</span>`); break;
+    case "reflect": addEv("reflect", `<div class="k">Aprendizaje</div><div>${esc(d.summary)}</div>
+      <ul>${(d.lessons || []).map(l => `<li class="small">${esc(l)}</li>`).join("")}</ul>
+      ${d.skill ? `<div class="small">Nuevo procedimiento: <b>${esc(d.skill.name)}</b></div>` : ""}`); break;
+    case "confirm": addEv("q", `<div class="k">⚠ Permiso requerido</div><div>${esc(d.text)}</div>
+      <div class="row" id="q_${d.id}" style="margin-top:8px"><button class="btn danger" onclick="answer('${d.id}',false)">Denegar</button>
+      <button class="btn" onclick="answer('${d.id}',true)">Permitir</button></div>`); break;
+    case "ask": addEv("q", `<div class="k">❓ Pregunta del agente</div><div>${esc(d.text)}</div>
+      <div class="row" id="q_${d.id}" style="margin-top:8px"><input class="grow" id="a_${d.id}" placeholder="Tu respuesta">
+      <button class="btn" onclick="answer('${d.id}', document.getElementById('a_${d.id}').value)">Responder</button></div>`); break;
+    case "answered": { const el = document.getElementById("q_" + d.id);
+      if (el) el.innerHTML = `<span class="muted small">Respuesta: ${esc(typeof d.answer === "boolean" ? (d.answer ? "permitido" : "denegado") : d.answer ?? "—")}</span>`; break; }
+    case "task_end": addEv("end" + (d.status === "done" ? "" : " bad"), `<div class="k">Fin · ${esc(d.status)} · ${d.steps ?? "?"} pasos</div>
+      <div style="white-space:pre-wrap">${esc(d.answer)}</div>
+      ${(d.files || []).length ? `<div class="small muted" style="margin-top:6px">Ficheros: ${d.files.map(esc).join(", ")}</div>` : ""}
+      ${d.trace ? pre(d.trace) : ""}`); refreshStatus(); break;
+  }
+}
+window.answer = (id, value) => api("/api/answer", {id, value}).catch(e => toast(e.message));
+
+// SSE con reconexión
+let lastId = 0, replayUntil = Infinity;  // los eventos anteriores a abrir la página no animan el avatar
+api("/api/status").then(s => { replayUntil = s.last_event || 0; if (s.running) avatarState("act"); }).catch(() => { replayUntil = 0; });
+function connect() {
+  const es = new EventSource(`/api/events?since=${lastId}${TOKEN ? "&token=" + TOKEN : ""}`);
+  es.onmessage = m => { const e = JSON.parse(m.data); if (e.id < lastId) return; lastId = e.id + 1; render(e); };
+  es.onerror = () => { es.close(); setTimeout(connect, 2000); };
+}
+connect();
+
+// ---------------------------------------------------------- configuración
+const FIELDS = [
+  ["llm.backend", "Backend", ["freellmapi", "server", "inproc", "mock"]],
+  ["llm.freellmapi.url", "FreeLLMAPI: URL (vacío = buscar en :3001 y :31415)"], ["llm.freellmapi.api_key", "FreeLLMAPI: clave unificada", "secret"],
+  ["llm.freellmapi.model", "FreeLLMAPI: modelo (auto, auto:fast, auto:smart, auto:<perfil>…)"],
+  ["llm.freellmapi.fallback", "FreeLLMAPI: si falla, usar llama.cpp local", "bool"],
+  ["llm.server_url", "URL llama-server"],
+  ["llm.model_path", "Modelo GGUF"], ["llm.mmproj_path", "Proyector de visión (mmproj)"],
+  ["llm.n_ctx", "Contexto (tokens)", "int"], ["llm.n_gpu_layers", "Capas en GPU (-1 = todas)", "int"],
+  ["llm.temperature", "Temperatura", "float"], ["llm.max_tokens", "Máx. tokens por respuesta", "int"],
+  ["agent.max_steps", "Pasos máximos por tarea", "int"], ["agent.replan_after_failures", "Replanificar tras N fallos", "int"],
+  ["agent.verify_with_tests", "Verificar con tests", "bool"], ["agent.language", "Idioma"],
+  ["safety.mode", "Acciones en el anfitrión", ["ask", "safe", "auto"]], ["sandbox.mode", "Sandbox (PyBox)", ["auto", "pybox", "local"]],
+  ["sandbox.network", "Red en el contenedor", "bool"], ["sandbox.memory_mb", "Memoria del contenedor (MB)", "int"],
+  ["sandbox.cpu_seconds", "CPU por comando (s)", "int"], ["sandbox.pids", "Procesos máximos", "int"],
+  ["sandbox.timeout", "Tiempo máximo por comando (s)", "int"], ["sandbox.seccomp", "Filtro seccomp", "bool"],
+  ["workspace.root", "Workspace"], ["web.searxng_url", "SearXNG local (opcional)"], ["web.headless", "Navegador oculto", "bool"],
+  ["memory.context_tokens", "Memoria: tokens de contexto (0 = los del modelo)", "int"],
+  ["memory.graph_nodes", "Memoria: nodos del grafo por consulta", "int"],
+  ["memory.big_message_share", "Trocear mensajes mayores que (fracción del contexto)", "float"],
+  ["chat.tools", "Chat: usar herramientas", "bool"], ["chat.max_tool_calls", "Chat: herramientas por mensaje", "int"],
+  ["chat.auto_learn", "Chat: aprender solo", ["smart", "always", "off"]], ["chat.temperature", "Chat: temperatura", "float"],
+  ["tools.select", "Enviar solo las herramientas relevantes", "bool"], ["tools.ia_top_k", "Herramientas de IA por paso", "int"],
+];
+const get = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
+async function loadConfig() {
+  const c = await api("/api/config");
+  $("#yaml").value = c.yaml; $("#cfgPath").textContent = c.path;
+  $("#cfgForm").innerHTML = FIELDS.map(([k, label, t]) => {
+    const v = get(c.effective, k);
+    if (Array.isArray(t)) return `<label class="f">${label}<select data-k="${k}">${t.map(o => `<option ${o === v ? "selected" : ""}>${o}</option>`).join("")}</select></label>`;
+    if (t === "bool") return `<label class="f">${label}<select data-k="${k}" data-t="bool"><option value="true" ${v ? "selected" : ""}>sí</option><option value="false" ${!v ? "selected" : ""}>no</option></select></label>`;
+    if (t === "secret") return `<label class="f">${label}<input type="password" autocomplete="off" data-k="${k}" data-t="" value="${esc(v ?? "")}" placeholder="freellmapi-…"></label>`;
+    return `<label class="f">${label}<input data-k="${k}" data-t="${t || ""}" value="${esc(v ?? "")}"></label>`;
+  }).join("");
+}
+$("#saveForm").onclick = async () => {
+  const set = {};
+  document.querySelectorAll("#cfgForm [data-k]").forEach(el => {
+    let v = el.value; const t = el.dataset.t;
+    if (t === "int") v = parseInt(v); else if (t === "float") v = parseFloat(v); else if (t === "bool") v = v === "true";
+    if (typeof v === "number" && Number.isNaN(v)) return;
+    set[el.dataset.k] = v;
+  });
+  try { const r = await api("/api/config", {set}); toast(r.note || "Guardado: se aplicará en la próxima tarea"); loadConfig(); refreshStatus(); }
+  catch (e) { toast(e.message); }
+};
+$("#saveYaml").onclick = async () => {
+  try { const r = await api("/api/config", {yaml: $("#yaml").value}); toast(r.note || "YAML guardado"); loadConfig(); refreshStatus(); }
+  catch (e) { toast("YAML inválido: " + e.message); }
+};
+$("#reloadYaml").onclick = loadConfig;
+$("#startSrv").onclick = async () => {
+  toast("Arrancando llama-server… (puede tardar)");
+  try { await api("/api/start_server", {}); toast("llama-server en marcha"); } catch (e) { toast(e.message); }
+  refreshStatus();
+};
+
+// ---------------------------------------------------------- herramientas
+let toolData = null;
+async function loadTools() {
+  toolData = await api("/api/tools"); drawTools();
+  const errs = Object.entries(toolData.load_errors || {});
+  $("#loadErrors").innerHTML = errs.map(([f, e]) => `<pre style="color:var(--bad)">${esc(f)}: ${esc(e)}</pre>`).join("");
+  const plugins = Object.entries(toolData.plugins || {});
+  $("#plugins").innerHTML = plugins.length ? `<table><thead><tr><th>Plugin</th><th>Versión</th><th>Herramientas</th><th>Historial</th><th></th></tr></thead><tbody>
+    ${plugins.map(([n, p]) => `<tr><td><b>${esc(n)}</b></td><td>v${p.current || "—"}</td><td>${(p.tools || []).map(t => `<span class="chip">${esc(t)}</span>`).join(" ")}</td>
+      <td class="small">${p.versions.map(v => `v${v.v}: ${esc(v.reason)}`).join("<br>")}</td>
+      <td class="row"><button class="btn ghost" onclick="plugin('rollback_tool','${n}')">Revertir</button>
+      <button class="btn danger" onclick="plugin('delete_tool','${n}')">Desactivar</button></td></tr>`).join("")}</tbody></table>`
+    : "El agente aún no ha creado herramientas propias.";
+}
+let toolCat = "";
+function drawTools() {
+  const f = $("#toolFilter").value.toLowerCase();
+  const ia = toolData.tools.filter(t => (t.tags || []).includes("ia")), cats = {};
+  ia.forEach(t => { const c = t.tags[1] || "ia"; cats[c] = (cats[c] || 0) + 1; });
+  $("#iaInfo").textContent = `${toolData.tools.length} herramientas · biblioteca de IA: ${ia.length} (solo se envían al modelo las relevantes en cada paso)`;
+  $("#toolCats").innerHTML = [["", "Todas"], ["ia", `IA (${ia.length})`], ["básicas", "Básicas"], ...Object.entries(cats).map(([c, n]) => [c, `${c} (${n})`])]
+    .map(([c, l]) => `<button data-c="${esc(c)}" class="${c === toolCat ? "on" : ""}">${esc(l)}</button>`).join("");
+  document.querySelectorAll("#toolCats button").forEach(b => b.onclick = () => { toolCat = b.dataset.c; drawTools(); });
+  const inCat = t => !toolCat || (toolCat === "básicas" ? !(t.tags || []).includes("ia") : (t.tags || []).includes(toolCat));
+  $("#toolRows").innerHTML = toolData.tools.filter(t => inCat(t) && (!f || (t.name + t.description).toLowerCase().includes(f))).map(t => {
+    const s = t.stats, tot = s ? s.ok + s.fail : 0;
+    return `<tr><td><a style="cursor:pointer;color:var(--acc)" onclick="showSource('${t.name}')">${esc(t.name)}</a>
+      ${t.source !== "builtin" ? `<span class="badge plugin">${esc(t.source)}</span>` : ""}</td>
+      <td class="small">${esc(t.description)}<div class="muted" style="font:12px var(--mono)">${esc(t.signature)}</div></td>
+      <td><span class="badge ${t.scope}">${t.scope}</span></td>
+      <td class="small">${tot ? `${Math.round(100 * s.ok / tot)}% de ${tot}` : "—"}</td></tr>`;
+  }).join("");
+}
+$("#toolFilter").oninput = () => toolData && drawTools();
+window.showSource = async name => {
+  const r = await api("/api/tool_source?name=" + encodeURIComponent(name));
+  $("#dlgTitle").textContent = name + (r.plugin ? " (plugin)" : " (integrada)");
+  $("#dlgBody").innerHTML = `<pre style="max-height:70vh">${esc(r.source)}</pre>`; dlg.showModal();
+};
+window.plugin = async (action, name) => {
+  if (!confirm(`${action === "rollback_tool" ? "¿Revertir" : "¿Desactivar"} el plugin ${name}?`)) return;
+  try { const r = await api("/api/plugin", {action, args: {name}}); toast(r.ok ? r.output : r.error); loadTools(); }
+  catch (e) { toast(e.message); }
+};
+
+// ---------------------------------------------------------- memoria
+async function loadMemory() {
+  const m = await api("/api/memory");
+  $("#lessons").innerHTML = m.lessons.map(l => `<tr><td><span class="chip">${l.score > 0 ? "+" : ""}${l.score}</span></td>
+    <td>${esc(l.text)}</td><td>${l.uses}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">Aún no hay lecciones.</td></tr>`;
+  $("#skills").innerHTML = m.skills.map(s => `<h3>${esc(s.name)} <span class="muted small">${s.ok}✓ ${s.ko}✗</span></h3>
+    <div class="small">${esc(s.description)}</div><ol class="small">${s.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`).join("") || "Aún no hay procedimientos.";
+  $("#episodes").innerHTML = m.episodes.map(e => `<tr><td class="small">${new Date(e.ts * 1000).toLocaleString()}</td>
+    <td>${esc(e.goal)}<div class="muted small">${esc(e.summary)}</div></td><td><span class="badge">${esc(e.status)}</span></td><td>${e.steps}</td></tr>`).join("");
+  $("#tstats").innerHTML = Object.entries(m.tool_stats).sort((a, b) => (b[1].ok + b[1].fail) - (a[1].ok + a[1].fail))
+    .map(([t, s]) => `<tr><td><span class="chip">${esc(t)}</span></td><td>${s.ok}</td><td>${s.fail}</td><td>${s.avg_s}s</td>
+    <td class="small muted">${esc((s.last_error || "").slice(0, 140))}</td></tr>`).join("");
+}
+$("#memReload").onclick = loadMemory;
+
+
+// ---------------------------------------------------------- chat
+function md(src) {
+  // Markdown mínimo y seguro: se escapa todo y luego se aplican formatos
+  const blocks = [];
+  let t = String(src ?? "").replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, c) => { blocks.push(c); return `\u0000${blocks.length - 1}\u0000`; });
+  t = esc(t);
+  t = t.replace(/`([^`\n]+)`/g, "<code>$1</code>")
+       .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>")
+       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const out = []; let list = null;
+  for (const line of t.split("\n")) {
+    const h = line.match(/^(#{1,3})\s+(.*)/), li = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+    if (li) { if (!list) { list = []; } list.push(`<li>${li[1]}</li>`); continue; }
+    if (list) { out.push(`<ul>${list.join("")}</ul>`); list = null; }
+    if (h) out.push(`<h${h[1].length + 1}>${h[2]}</h${h[1].length + 1}>`);
+    else if (line.trim()) out.push(`<p>${line}</p>`);
+  }
+  if (list) out.push(`<ul>${list.join("")}</ul>`);
+  return out.join("").replace(/\u0000(\d+)\u0000/g, (_, i) => `<pre>${esc(blocks[+i])}</pre>`);
+}
+let curConv = null, chatBusy = false;
+try { curConv = +localStorage.getItem("cf_conv") || null; } catch (e) {}
+function setConv(id) { curConv = id || null; try { localStorage.setItem("cf_conv", curConv || ""); } catch (e) {} }
+function tokens(info, report) {
+  const used = report?.used_tokens, budget = info?.budget || report?.budget, nctx = info?.n_ctx || report?.n_ctx;
+  if (!budget) return;
+  const pct = used ? Math.min(100, Math.round(100 * used / budget)) : 0;
+  $("#tokFill").style.width = pct + "%";
+  $("#tokFill").style.background = pct > 85 ? "var(--warn)" : "var(--ok)";
+  $("#tokInfo").innerHTML = (used ? `Contexto del último mensaje: ${used} de ${budget} tokens (${pct} %) · ` : "") +
+    `modelo: ${nctx} tokens` + (info ? ` · guardados: ${info.stored_messages} mensajes, ~${info.stored_tokens} tokens` : "") +
+    (info?.summary || report?.compacted ? " · lo antiguo está resumido 🗜" : "");
+}
+function msgHtml(m) {
+  const meta = m.meta || {}, when = m.ts ? new Date(m.ts * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) : "";
+  if (m.role === "user") return `<div class="msg user">${esc(m.content)}<div class="meta">${when}${meta.document ? " · 📄 troceado y guardado en memoria" : ""}</div></div>`;
+  const tools = (meta.tools || []).map(t => `<details><summary>🔧 ${esc(t.tool)} ${t.ok ? "✓" : "✗"}</summary><pre>${esc(JSON.stringify(t.args, null, 1))}\n→ ${esc(t.result)}</pre></details>`).join("");
+  const learned = meta.learned?.triples?.length ? `<div class="meta">🧠 aprendido: ${meta.learned.triples.map(esc).join(" · ")}</div>` : "";
+  return `<div class="msg assistant">${md(m.content)}${tools}${learned}<div class="meta">${when}${meta.seconds ? " · " + meta.seconds + " s" : ""}</div></div>`;
+}
+function scrollChat() { const b = $("#chatMsgs"); b.scrollTop = b.scrollHeight; }
+async function loadChat() {
+  try {
+    const r = await api("/api/chat" + (curConv ? "?conv=" + curConv : ""));
+    if (curConv && !r.info) setConv(null);
+    $("#convSel").innerHTML = `<option value="">— Nueva conversación —</option>` + r.conversations.map(c =>
+      `<option value="${c.id}" ${c.id === curConv ? "selected" : ""}>${esc(c.title)} (${c.messages})</option>`).join("");
+    if (r.messages) {
+      $("#chatMsgs").innerHTML = r.messages.map(msgHtml).join("") || `<div class="msg sys">Conversación vacía</div>`;
+      tokens(r.info); scrollChat();
+    } else {
+      $("#chatMsgs").innerHTML = `<div class="msg sys">Empieza una conversación: pregunta, pide que te enseñe algo o cuéntale cosas para que aprenda. Escribe /ayuda para ver los comandos.</div>`;
+    }
+  } catch (e) { $("#chatLive").textContent = "⚠ " + e.message; }
+}
+async function sendChat() {
+  const text = $("#chatIn").value.trim(); if (!text || chatBusy) return;
+  chatBusy = true; $("#chatSend").disabled = true; $("#chatIn").value = "";
+  $("#chatMsgs").querySelector(".msg.sys")?.remove();
+  $("#chatMsgs").insertAdjacentHTML("beforeend", msgHtml({role: "user", content: text, ts: Date.now() / 1000}));
+  $("#chatMsgs").insertAdjacentHTML("beforeend", `<div class="msg assistant" id="typing"><span class="muted">pensando…</span></div>`);
+  scrollChat(); avatarState("think");
+  try {
+    const r = await api("/api/chat", {action: "send", conv: curConv, text});
+    $("#typing")?.remove();
+    const firstTime = !curConv; setConv(r.conv);
+    $("#chatMsgs").insertAdjacentHTML("beforeend", msgHtml({role: "assistant", content: r.reply, ts: Date.now() / 1000,
+      meta: {tools: r.tools, learned: r.learned, seconds: r.seconds}}));
+    tokens(null, r.report); scrollChat(); avatarState("ok");
+    if (firstTime || r.document) loadChat();
+  } catch (e) {
+    $("#typing")?.remove();
+    $("#chatMsgs").insertAdjacentHTML("beforeend", `<div class="msg sys" style="color:var(--bad)">⚠ ${esc(e.message)}</div>`);
+    $("#chatIn").value = text; avatarState("bad");
+  }
+  $("#chatLive").textContent = ""; chatBusy = false; $("#chatSend").disabled = false; $("#chatIn").focus();
+}
+$("#chatSend").onclick = sendChat;
+$("#chatIn").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); } });
+document.querySelectorAll("[data-cmd]").forEach(a => a.onclick = e => { e.preventDefault(); $("#chatIn").value = a.dataset.cmd; $("#chatIn").focus(); });
+$("#convSel").onchange = e => { setConv(+e.target.value || null); loadChat(); };
+$("#convNew").onclick = () => { setConv(null); loadChat(); $("#chatIn").focus(); };
+$("#convMore").onclick = () => { const m = $("#convMenu"); m.style.display = m.style.display === "none" ? "flex" : "none"; };
+$("#convRename").onclick = async () => { if (!curConv) return; const t = prompt("Nuevo título"); if (t) { await api("/api/chat", {action: "rename", conv: curConv, title: t}); loadChat(); } };
+$("#convDel").onclick = async () => { if (!curConv || !confirm("¿Borrar esta conversación? Lo aprendido en el grafo se conserva.")) return;
+  await api("/api/chat", {action: "delete", conv: curConv}); setConv(null); loadChat(); };
+$("#convExport").onclick = async () => { if (!curConv) return; const r = await api("/api/chat", {action: "export", conv: curConv});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([r.markdown], {type: "text/markdown"}));
+  a.download = `conversacion-${curConv}.md`; a.click(); };
+$("#convLearn").onclick = async () => { if (!curConv) return; toast("Aprendiendo de la conversación…");
+  try { const r = await api("/api/chat", {action: "learn", conv: curConv}); toast(`Aprendido: ${r.nodes} nodos, ${r.edges} relaciones`); }
+  catch (e) { toast(e.message); } };
+function chatEvent(e) {
+  const d = e.data || {};
+  if (e.kind === "chat_step") $("#chatLive").textContent = d.tool ? `🔧 ${d.tool}${d.ok === undefined ? "…" : d.ok ? " ✓" : " ✗"}` + (d.thought ? ` — ${d.thought}` : "") : (d.error ? "↻ reintentando sin herramientas" : "");
+  if (e.kind === "chat_learn") $("#chatLive").textContent = `🧠 aprendido: ${(d.triples || []).join(" · ")}`;
+}
+loadChat();
+
+// ---------------------------------------------------------- grafo de memoria
+const KG_COLORS = {concepto: "--info", hecho: "--ok", persona: "--purple", proyecto: "--acc", herramienta: "--warn", "lección": "--bad",
+  preferencia: "--purple", documento: "--ink", fragmento: "--mute", tarea: "--acc", resumen: "--mute"};
+const kgColor = t => getComputedStyle(document.documentElement).getPropertyValue(KG_COLORS[t] || "--mute").trim() || "#888";
+let KG = {nodes: [], edges: []}, kgSim = null;
+async function loadGraph() {
+  try {
+    const q = $("#kgQ").value.trim();
+    const r = await api("/api/graph?limit=250" + (q ? "&q=" + encodeURIComponent(q) : ""));
+    const tf = $("#kgType").value;
+    KG = r; if (tf) { KG.nodes = r.nodes.filter(n => n.type === tf); const ids = new Set(KG.nodes.map(n => n.id)); KG.edges = r.edges.filter(e => ids.has(e.src) && ids.has(e.dst)); }
+    const st = r.stats; $("#kgStats").textContent = `${st.nodes} nodos · ${st.edges} relaciones`;
+    if (!$("#kgType").options.length || $("#kgType").options.length === 1) {
+      $("#kgType").innerHTML = `<option value="">Todos los tipos</option>` + r.types.map(t => `<option>${esc(t)}</option>`).join("");
+      $("#kgNewType").innerHTML = r.types.map(t => `<option>${esc(t)}</option>`).join("");
+      $("#kgType").value = tf;
+    }
+    $("#kgLegend").innerHTML = Object.entries(st.by_type || {}).map(([t, n]) => `<span><i style="background:${kgColor(t)}"></i>${esc(t)} ${n}</span>`).join("");
+    $("#kgNodes").innerHTML = KG.nodes.slice(0, 300).map(n => `<tr><td><a style="cursor:pointer;color:var(--acc)" onclick="kgOpen(${n.id})">${esc(n.label)}</a>
+      <div class="muted small">${esc((n.content || "").slice(0, 110))}</div></td><td><span class="badge" style="color:${kgColor(n.type)}">${esc(n.type)}</span></td>
+      <td class="small muted">${n.weight}</td></tr>`).join("") || `<tr><td class="muted">El grafo está vacío: chatea, enséñale cosas o añade nodos.</td></tr>`;
+    $("#kgList").innerHTML = KG.nodes.slice(0, 300).map(n => `<option value="${esc(n.label)}">`).join("");
+    kgLayout();
+  } catch (e) { $("#kgStats").textContent = "⚠ " + e.message; }
+}
+function kgLayout() {
+  const cv = $("#kgCanvas"), dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth || 600, Hh = cv.clientHeight || 380;
+  cv.width = W * dpr; cv.height = Hh * dpr; const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const idx = new Map(), N = KG.nodes.map((n, i) => { idx.set(n.id, i); const a = i * 2.4; return {n, x: W / 2 + Math.cos(a) * (20 + i), y: Hh / 2 + Math.sin(a) * (20 + i), vx: 0, vy: 0}; });
+  const E = KG.edges.filter(e => idx.has(e.src) && idx.has(e.dst)).map(e => [idx.get(e.src), idx.get(e.dst), e.relation]);
+  let iter = 0, view = {k: 1, ox: 0, oy: 0};
+  cancelAnimationFrame(kgSim);
+  function step() {
+    const rep = 900 / Math.sqrt(N.length + 1);
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+      const a = N[i], b = N[j]; let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + .01;
+      if (d2 > 40000) continue; const f = rep / d2; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f;
+    }
+    for (const [i, j] of E) { const a = N[i], b = N[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - 60) * .02;
+      a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f; }
+    for (const p of N) { p.vx += (W / 2 - p.x) * .004; p.vy += (Hh / 2 - p.y) * .004; p.x += p.vx *= .82; p.y += p.vy *= .82; }
+  }
+  function fit() {
+    if (!N.length) return; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    N.forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+    const k = Math.min(2, Math.min((W - 40) / (x1 - x0 || 1), (Hh - 40) / (y1 - y0 || 1)));
+    view = {k, ox: W / 2 - (x0 + x1) / 2 * k, oy: Hh / 2 - (y0 + y1) / 2 * k};
+  }
+  const P = p => [p.x * view.k + view.ox, p.y * view.k + view.oy];
+  function draw() {
+    x.clearRect(0, 0, W, Hh);
+    const cs = getComputedStyle(document.documentElement), line = cs.getPropertyValue("--line").trim(), ink = cs.getPropertyValue("--ink").trim(), mute = cs.getPropertyValue("--mute").trim();
+    x.lineWidth = 1; x.strokeStyle = line; x.fillStyle = mute; x.font = "10px sans-serif";
+    for (const [i, j, rel] of E) { const [ax, ay] = P(N[i]), [bx, by] = P(N[j]); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke();
+      if (E.length < 60) x.fillText(rel, (ax + bx) / 2, (ay + by) / 2); }
+    for (const p of N) { const [px, py] = P(p), r = 3 + Math.min(7, Math.sqrt(p.n.weight) * 2.2);
+      x.fillStyle = kgColor(p.n.type); x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+      if (N.length < 70 || p.n.weight > 1.5) { x.fillStyle = ink; x.font = "11px sans-serif"; x.fillText(p.n.label.slice(0, 28), px + r + 2, py + 4); } }
+    if (!N.length) { x.fillStyle = mute; x.font = "13px sans-serif"; x.fillText("Sin nodos todavía", W / 2 - 50, Hh / 2); }
+  }
+  function tick() { for (let s = 0; s < 3 && iter < 400; s++, iter++) step(); fit(); draw(); if (iter < 400) kgSim = requestAnimationFrame(tick); }
+  tick();
+  cv.onclick = ev => { const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    let best = null, bd = 400; for (const p of N) { const [px, py] = P(p), d = (px - mx) ** 2 + (py - my) ** 2; if (d < bd) { bd = d; best = p; } }
+    if (best) kgOpen(best.n.id); };
+}
+window.kgOpen = async id => {
+  try {
+    const r = await api("/api/graph?node=" + id), n = r.node;
+    $("#dlgTitle").textContent = `#${n.id} · ${n.label}`;
+    $("#dlgBody").innerHTML = `<div class="grid">
+      <label class="f">Etiqueta<input id="kgeLabel"></label>
+      <label class="f">Tipo<select id="kgeType">${$("#kgNewType").innerHTML}</select></label>
+      <label class="f">Peso (importancia)<input id="kgeWeight" type="number" step="0.1"></label></div>
+      <label class="f" style="margin-top:8px">Contenido<textarea id="kgeContent" rows="6"></textarea></label>
+      <div class="small muted" style="margin-top:6px">Origen: ${esc(n.source)} · usado ${n.uses} veces · ${new Date(n.updated * 1000).toLocaleString()}</div>
+      <h3>Relaciones (${r.edges.length})</h3>
+      <table><tbody>${r.edges.map(e => `<tr><td><a style="cursor:pointer" onclick="kgOpen(${e.src})">${esc(e.src_label)}</a> —<b>${esc(e.relation)}</b>→
+        <a style="cursor:pointer" onclick="kgOpen(${e.dst})">${esc(e.dst_label)}</a></td>
+        <td style="text-align:right"><button class="iconbtn" onclick="kgDelEdge(${e.id}, ${n.id})">✕</button></td></tr>`).join("") || `<tr><td class="muted">Sin relaciones</td></tr>`}</tbody></table>
+      <div class="row" style="margin-top:12px">
+        <input id="kgeMerge" class="grow" placeholder="Fusionar con… (etiqueta o #id del duplicado)" list="kgList">
+        <button class="btn ghost" id="kgeMergeBtn">Fusionar aquí</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn danger" id="kgeDel">Borrar nodo</button><span class="grow"></span>
+        <button class="btn" id="kgeSave">Guardar</button></div>`;
+    $("#kgeLabel").value = n.label; $("#kgeType").value = n.type; $("#kgeWeight").value = n.weight; $("#kgeContent").value = n.content;
+    $("#kgeSave").onclick = async () => { await api("/api/graph", {action: "update_node", id: n.id, label: $("#kgeLabel").value,
+      type: $("#kgeType").value, weight: parseFloat($("#kgeWeight").value) || 1, content: $("#kgeContent").value}); toast("Guardado"); dlg.close(); loadGraph(); };
+    $("#kgeDel").onclick = async () => { if (!confirm("¿Borrar este nodo y sus relaciones?")) return;
+      await api("/api/graph", {action: "delete_node", id: n.id}); dlg.close(); loadGraph(); };
+    $("#kgeMergeBtn").onclick = async () => { const other = await kgRef($("#kgeMerge").value); if (!other) return toast("No encuentro ese nodo");
+      await api("/api/graph", {action: "merge", keep: n.id, remove: other}); toast("Fusionados"); kgOpen(n.id); loadGraph(); };
+    if (!dlg.open) dlg.showModal();
+  } catch (e) { toast(e.message); }
+};
+window.kgDelEdge = async (eid, nid) => { await api("/api/graph", {action: "delete_edge", id: eid}); kgOpen(nid); loadGraph(); };
+async function kgRef(v) {
+  v = (v || "").trim(); if (!v) return null;
+  if (/^#?\d+$/.test(v)) return +v.replace("#", "");
+  const local = KG.nodes.find(n => n.label.toLowerCase() === v.toLowerCase()); if (local) return local.id;
+  const r = await api("/api/graph?search=" + encodeURIComponent(v) + "&k=1"); return r.results[0]?.id ?? null;
+}
+$("#kgReload").onclick = loadGraph; $("#kgFind").onclick = loadGraph; $("#kgType").onchange = loadGraph;
+$("#kgQ").addEventListener("keydown", e => { if (e.key === "Enter") loadGraph(); });
+$("#kgAdd").onclick = async () => { const label = $("#kgLabel").value.trim(); if (!label) return toast("Escribe una etiqueta");
+  await api("/api/graph", {action: "add_node", label, type: $("#kgNewType").value, content: $("#kgContent").value});
+  $("#kgLabel").value = $("#kgContent").value = ""; toast("Nodo añadido"); loadGraph(); };
+$("#kgLink").onclick = async () => { const s = $("#kgSrc").value.trim(), d = $("#kgDst").value.trim(); if (!s || !d) return toast("Indica origen y destino");
+  const ref = v => /^#\d+$/.test(v) ? +v.slice(1) : v;
+  try { await api("/api/graph", {action: "add_edge", src: ref(s), dst: ref(d), relation: $("#kgRel").value.trim()}); toast("Relación creada"); loadGraph(); }
+  catch (e) { toast(e.message); } };
+$("#kgLearn").onclick = async () => { const text = $("#kgTeach").value.trim(); if (!text) return;
+  toast("Aprendiendo… (usa el modelo)"); $("#kgLearn").disabled = true;
+  try { const r = await api("/api/graph", {action: "learn", text});
+    toast(r.fragments ? `Documento guardado en ${r.fragments} fragmentos` : `Aprendido: ${r.nodes} nodos, ${r.edges} relaciones`); $("#kgTeach").value = ""; loadGraph(); }
+  catch (e) { toast(e.message); } $("#kgLearn").disabled = false; };
+$("#kgExport").onclick = async () => { const r = await api("/api/graph", {action: "export"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(r, null, 1)], {type: "application/json"}));
+  a.download = "codeforge-grafo.json"; a.click(); };
+$("#kgImport").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  try { const r = await api("/api/graph", {action: "import", data: await f.text()}); toast(`Importados ${r.nodes} nodos y ${r.edges} relaciones`); loadGraph(); }
+  catch (err) { toast(err.message); } e.target.value = ""; };
+$("#kgFromMem").onclick = async () => { const r = await api("/api/graph", {action: "import_memory"}); toast(`${r.nodes} elementos llevados al grafo`); loadGraph(); };
+$("#kgPrune").onclick = async () => { const r = await api("/api/graph", {action: "prune"}); toast(`${r.removed} nodos olvidados`); loadGraph(); };
+$("#kgReembed").onclick = async () => { toast("Recalculando…"); const r = await api("/api/graph", {action: "reembed"}); toast(`${r.nodes} nodos actualizados`); };
+$("#kgClear").onclick = async () => { const c = prompt("Esto borra TODO el grafo de memoria. Escribe BORRAR para confirmar"); if (c !== "BORRAR") return;
+  await api("/api/graph", {action: "clear", confirm: c}); toast("Grafo vaciado"); loadGraph(); };
+addEventListener("resize", () => { if ($("#config").classList.contains("on") && KG.nodes) kgLayout(); });
+
+// ---------------------------------------------------------- modelos
+const MD_ROLES = {llm: "Lenguaje", vision: "Visión", embedding: "Embeddings", llm_lora: "LoRA del lenguaje", image: "Imagen",
+  vae: "VAE", lora: "LoRA de imagen", controlnet: "ControlNet", upscaler: "Escalado", clip_l: "CLIP-L", clip_g: "CLIP-G",
+  t5xxl: "T5-XXL", text_llm: "Codificador LLM", textual_inversion: "Textual inversion (carpeta)"};
+let MD = {models: [], summary: {kinds: {}}}, mdJobs = {};
+const mdName = p => String(p || "").split(/[\\/]/).pop();
+async function loadModels() {
+  try {
+    MD = await api("/api/models"); const sm = MD.summary, K = sm.kinds;
+    $("#mdStats").textContent = `${sm.count} modelos · ${sm.size_h} · libre ${sm.free_h}`;
+    if ($("#mdKind").options.length < 2) {
+      const opts = Object.entries(K).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+      $("#mdKind").innerHTML = `<option value="">Todos los tipos</option>` + opts;
+      $("#mdDlKind").innerHTML = `<option value="">Tipo automático</option>` + opts;
+      $("#mdHfKind").innerHTML = `<option value="">Cualquier tipo</option>` + opts;
+    }
+    const a = sm.active;
+    $("#mdActive").innerHTML = Object.keys(MD_ROLES).filter(r => r === "llm" || (Array.isArray(a[r]) ? a[r].length : a[r])).map(r => {
+      if (r === "lora") return `<div><b>${MD_ROLES[r]}</b>${a.lora.map(x => `<div class="row" style="gap:6px"><span class="nm grow">${esc(mdName(x.path))}</span>
+        <input type="number" step="0.05" value="${x.weight}" style="width:70px;padding:3px 6px" onchange="mdWeight('${esc(x.path)}', this.value)" title="Peso">
+        <button class="iconbtn" onclick="mdOff('lora','${esc(x.path)}')">✕</button></div>`).join("")}</div>`;
+      const vals = Array.isArray(a[r]) ? a[r] : [a[r]];
+      return `<div><b>${MD_ROLES[r]}</b>${vals.map(v => `<div class="row" style="gap:6px"><span class="nm grow">${esc(mdName(v) || "—")}</span>
+        ${r !== "llm" && v ? `<button class="iconbtn" onclick="mdOff('${r}','${esc(v)}')">✕</button>` : ""}</div>`).join("")}</div>`;
+    }).join("") + (a.image || a.lora.length ? `<div><b>Motor de imagen</b><span class="nm">${sm.sd_bin ? esc(mdName(sm.sd_bin)) : "⚠ falta sd-cli (stable-diffusion.cpp) en bin/"}</span></div>` : "");
+    $("#mdFolders").innerHTML = sm.folders.map((f, i) => `<div class="row" style="gap:6px"><span class="grow nm">${f.exists ? "📁" : "⚠"} ${esc(f.path)}</span>
+      ${i ? `<button class="iconbtn" onclick="mdRemoveFolder('${esc(f.path).replace(/\\/g, "\\\\")}')">Quitar</button>` : `<span class="muted">principal</span>`}</div>`).join("");
+    (MD.jobs || []).forEach(mdJob);
+    drawModels();
+  } catch (e) { $("#mdStats").textContent = "⚠ " + e.message; }
+}
+function drawModels() {
+  const q = $("#mdQ").value.toLowerCase(), k = $("#mdKind").value, K = MD.summary.kinds;
+  const rows = MD.models.filter(m => (!k || m.kind === k) && (!q || (m.name + m.alias + m.path).toLowerCase().includes(q)));
+  $("#mdRows").innerHTML = rows.map((m, i) => {
+    const det = [m.family, m.arch, m.params, m.quant, m.context ? m.context + " ctx" : "", m.size_h].filter(Boolean).map(esc).join(" · ");
+    const idx = MD.models.indexOf(m);
+    return `<tr><td><div class="nm"><b>${esc(m.alias || m.name)}</b></div><div class="muted small nm">${esc(m.folder)}</div>
+      ${m.warnings.map(w => `<div class="small" style="color:var(--warn)">⚠ ${esc(w)}</div>`).join("")}</td>
+      <td><select onchange="mdKindSet(${idx}, this.value)">${Object.entries(K).map(([kk, v]) => `<option value="${kk}" ${kk === m.kind ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
+        ${m.kind !== m.detected ? `<div class="small muted">detectado: ${esc(m.detected)}</div>` : ""}</td>
+      <td class="small">${det}</td>
+      <td style="white-space:nowrap">${m.active.length ? `<span class="badge sandbox">${m.active.map(r => esc(MD_ROLES[r] || r)).join(", ")}</span>`
+        : `<button class="btn ghost" style="padding:5px 10px" onclick="mdOn(${idx})">Activar</button>`}
+        <button class="iconbtn" onclick="mdOpen(${idx})" title="Detalles">⋯</button></td></tr>`;
+  }).join("") || `<tr><td class="muted" colspan="4">No hay modelos${k || q ? " con ese filtro" : ": descarga uno o añade la carpeta donde los tienes"}.</td></tr>`;
+}
+async function mdDo(body, msg) {
+  try { const r = await api("/api/models", body); if (msg) toast(typeof msg === "function" ? msg(r) : msg);
+    if (r.restart) toast("Pulsa «Aplicar y reiniciar» para cargarlo en llama-server"); await loadModels(); return r; }
+  catch (e) { toast(e.message); }
+}
+window.mdOn = async i => { const m = MD.models[i]; let role = "";
+  if (m.kind === "text_encoder") role = prompt("¿Como qué codificador? clip_l, clip_g, t5xxl o text_llm", m.role_hint || "clip_l") || "";
+  const r = await mdDo({action: "activate", path: m.path, role}, r => `Activado como ${MD_ROLES[r.role] || r.role}${r.notes.length ? " · " + r.notes.join(" · ") : ""}`); };
+window.mdOff = (role, path) => mdDo({action: "deactivate", role, path}, "Desactivado");
+window.mdWeight = (path, w) => mdDo({action: "weight", path, weight: parseFloat(w) || 0}, "Peso guardado");
+window.mdKindSet = (i, kind) => mdDo({action: "meta", path: MD.models[i].path, kind: kind === MD.models[i].detected ? "" : kind}, "Tipo cambiado");
+window.mdRemoveFolder = folder => mdDo({action: "remove_folder", folder}, "Carpeta quitada de la lista");
+window.mdOpen = i => {
+  const m = MD.models[i];
+  $("#dlgTitle").textContent = m.name;
+  $("#dlgBody").innerHTML = `<div class="small muted nm">${esc(m.path)}</div>
+    <div class="grid" style="margin-top:10px"><label class="f">Alias<input id="mdeAlias"></label>
+      <label class="f">Papel al activar<select id="mdeRole"><option value="">el de su tipo</option>${Object.entries(MD_ROLES).map(([r, l]) => `<option value="${r}">${l}</option>`).join("")}</select></label></div>
+    <label class="f" style="margin-top:8px">Notas<textarea id="mdeNotes" rows="3" placeholder="Para qué lo usas, prompts que funcionan, trigger words…"></textarea></label>
+    ${pre(JSON.stringify(Object.fromEntries(Object.entries(m).filter(([k]) => !["alias", "notes"].includes(k))), null, 1))}
+    <div class="row" style="margin-top:12px">${m.managed ? `<button class="btn danger" id="mdeDel">Borrar fichero</button>` : `<span class="small muted">Carpeta externa: no se borra desde aquí</span>`}
+      <span class="grow"></span><button class="btn ghost" id="mdeAct">Activar</button><button class="btn" id="mdeSave">Guardar</button></div>`;
+  $("#mdeAlias").value = m.alias; $("#mdeNotes").value = m.notes;
+  $("#mdeSave").onclick = async () => { await mdDo({action: "meta", path: m.path, alias: $("#mdeAlias").value, notes: $("#mdeNotes").value}, "Guardado"); dlg.close(); };
+  $("#mdeAct").onclick = async () => { await mdDo({action: "activate", path: m.path, role: $("#mdeRole").value}, r => `Activado como ${MD_ROLES[r.role] || r.role}`); dlg.close(); };
+  if ($("#mdeDel")) $("#mdeDel").onclick = async () => { const c = prompt(`Se borrará ${m.name} (${m.size_h}) del disco. Escribe BORRAR para confirmar`);
+    if (c !== "BORRAR") return; await mdDo({action: "delete", path: m.path, confirm: c}, r => `Borrado: ${r.freed} liberados`); dlg.close(); };
+  dlg.showModal();
+};
+function mdJob(j) {
+  mdJobs[j.id] = j;
+  $("#mdJobs").innerHTML = Object.values(mdJobs).slice(-6).reverse().map(x => {
+    const pct = x.total ? Math.min(100, x.done / x.total * 100) : 0;
+    return `<div style="margin-bottom:6px"><span class="nm">${x.status === "terminado" ? "✓" : x.status === "error" ? "✗" : "⬇"} ${esc(x.name)}</span>
+      <span class="muted"> · ${x.status}${x.total ? ` · ${(x.done / 1e9).toFixed(2)} / ${(x.total / 1e9).toFixed(2)} GB` : ""}</span>
+      ${x.error ? `<div style="color:var(--bad)">${esc(x.error)}</div>` : ""}${x.status === "descargando" ? `<div class="mdbar"><i style="width:${pct}%"></i></div>` : ""}</div>`;
+  }).join("");
+  if (j.status !== "descargando" && $("#config").classList.contains("on")) loadModels();
+}
+async function mdFiles(repo) {
+  $("#mdHf").innerHTML = `<span class="muted">Leyendo ${esc(repo)}…</span>`;
+  try { const r = await api("/api/models?hf=" + encodeURIComponent(repo));
+    $("#mdHf").innerHTML = `<div class="muted" style="margin-bottom:4px">${esc(repo)} · ${r.files.length} ficheros</div>` + (r.files.map(f =>
+      `<div class="row" style="gap:6px;margin-bottom:3px"><span class="grow nm">${esc(f.name)}</span><span class="muted">${f.size_h}</span>
+      <button class="iconbtn" onclick="mdGet('${esc(repo)}','${esc(f.name)}')">Descargar</button></div>`).join("") || `<span class="muted">Sin ficheros de modelo</span>`);
+  } catch (e) { $("#mdHf").innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; }
+}
+window.mdFiles = mdFiles;
+window.mdGet = (repo, filename) => mdDo({action: "download", repo, filename, kind: $("#mdDlKind").value}, r => `Descargando ${r.name} en ${r.dest}`);
+$("#mdSearch").onclick = async () => {
+  const v = $("#mdRepo").value.trim(); if (!v) return;
+  if (/^[\w.-]+\/[\w.-]+$/.test(v)) return mdFiles(v);
+  $("#mdHf").innerHTML = `<span class="muted">Buscando…</span>`;
+  try { const r = await api(`/api/models?search=${encodeURIComponent(v)}&kind=${$("#mdHfKind").value}`);
+    $("#mdHf").innerHTML = r.results.map(x => `<div class="row" style="gap:6px;margin-bottom:3px"><a class="grow nm" style="cursor:pointer;color:var(--acc)" onclick="mdFiles('${esc(x.repo)}')">${esc(x.repo)}</a>
+      <span class="muted">⬇ ${x.downloads.toLocaleString()}</span></div>`).join("") || `<span class="muted">Sin resultados</span>`;
+  } catch (e) { $("#mdHf").innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; }
+};
+$("#mdRepo").addEventListener("keydown", e => { if (e.key === "Enter") $("#mdSearch").click(); });
+$("#mdDlUrl").onclick = () => { const url = $("#mdUrl").value.trim(); if (!url) return toast("Pega una URL");
+  mdDo({action: "download", url, kind: $("#mdDlKind").value}, r => `Descargando ${r.name}`); };
+$("#mdAddFolder").onclick = () => { const f = $("#mdFolder").value.trim(); if (!f) return;
+  mdDo({action: "add_folder", folder: f}, "Carpeta añadida").then(() => { $("#mdFolder").value = ""; }); };
+$("#mdImportBtn").onclick = () => { const src = $("#mdImport").value.trim(); if (!src) return;
+  toast("Copiando… (puede tardar con ficheros grandes)"); mdDo({action: "import", src}, r => `Importado en ${r.path}`); };
+$("#mdReload").onclick = loadModels; $("#mdQ").oninput = drawModels; $("#mdKind").onchange = drawModels;
+// ---------------------------------------------------------- dónde se carga cada componente
+const PL_OPTS = [["auto", "Auto"], ["vram", "VRAM (GPU)"], ["ram", "RAM (CPU)"]];
+const ACCEL = [["auto", "Auto: mide y elige el más rápido"], ["cpu", "CPU"], ["gpu", "GPU"], ["npu", "NPU"]];
+async function loadPlacement() {
+  let r; try { r = await api("/api/placement"); } catch (e) { return; }
+  const layered = new Set(["llm.placement.model", "llm.placement.moe"]);
+  $("#plRows").innerHTML = r.components.map(c => {
+    const num = typeof c.value === "number";
+    const opts = PL_OPTS.filter(([v]) => !(c.key === "llm.placement.moe" && v === "vram"))
+      .map(([v, l]) => `<option value="${v}" ${c.value === v ? "selected" : ""}>${l}</option>`).join("")
+      + (layered.has(c.key) ? `<option value="n" ${num ? "selected" : ""}>Nº de capas…</option>` : "");
+    return `<tr><td>${esc(c.label)}<div class="muted small">${esc(c.help)}</div></td><td><div class="row" style="gap:6px;flex-wrap:nowrap">
+      <select data-pl="${c.key}" style="width:auto">${opts}</select>
+      <input type="number" min="0" data-pln="${c.key}" value="${num ? c.value : ""}" style="width:80px" ${num ? "" : "hidden"}></div></td>
+      </tr>`;
+  }).join("");
+  document.querySelectorAll("[data-pl]").forEach(s => s.onchange = () => {
+    const n = document.querySelector(`[data-pln="${s.dataset.pl}"]`); if (n) n.hidden = s.value !== "n"; });
+  const hw = r.hardware, box = $("#plAccel");
+  box.hidden = !(hw && hw.platform === "android");
+  if (!box.hidden) {
+    const av = new Set(hw.available || ["cpu"]);
+    box.innerHTML = `<div class="row" style="margin-bottom:10px"><b class="grow">Acelerador en este móvil</b>
+      <select id="plAccelSel" style="width:auto">${ACCEL.map(([v, l]) => `<option value="${v}" ${r.accel === v ? "selected" : ""}
+        ${v === "auto" || av.has(v) ? "" : "disabled"}>${l}${v === "auto" || av.has(v) ? "" : " (no disponible)"}</option>`).join("")}</select></div>
+      <p class="muted small" style="margin:-4px 0 10px">${esc(hw.accel_note || "")} Se aplica al reiniciar la app.</p>
+      <p class="small" style="margin:0 0 6px"><b>${esc(hw.soc_name || hw.soc || "")}</b>${hw.core_layout ? ` · ${esc(hw.core_layout)}` : ""}<br>
+        ${esc(hw.accelerator || "")}</p>
+      ${hw.autotune ? `<p class="muted small" style="margin:0 0 6px">Autoajuste: ${esc(hw.autotune.detail || "")}</p>` : ""}
+      <div class="row" style="margin-bottom:10px"><span class="grow muted small">${r.autotune === "again"
+        ? "Se volverá a medir al reiniciar la app." : "Mide de nuevo hilos y núcleos (tarda ~1 min la próxima vez que arranque la app)."}</span>
+        <button class="btn ghost" id="plRetune" ${r.autotune === "again" ? "disabled" : ""}>Volver a ajustar</button></div>`;
+    const rt = $("#plRetune");
+    if (rt) rt.onclick = async () => { try { await api("/api/config", {set: {"android.autotune": "again"}});
+      toast("Se volverá a ajustar al reiniciar la app"); loadPlacement(); } catch (e) { toast(e.message); } };
+  }
+}
+$("#plSave").onclick = async () => {
+  const set = {"llm.placement": {}, "image.placement": {}};
+  document.querySelectorAll("[data-pl]").forEach(s => {
+    const [sec, , key] = s.dataset.pl.split(".");
+    let v = s.value;
+    if (v === "n") { v = parseInt(document.querySelector(`[data-pln="${s.dataset.pl}"]`).value); if (Number.isNaN(v)) v = "auto"; }
+    set[`${sec}.placement`][key] = v;
+  });
+  if ($("#plAccelSel")) set["android.accel"] = $("#plAccelSel").value;
+  try { await api("/api/config", {set}); await api("/api/models", {action: "apply"});
+    toast("Guardado. Reiniciando llama-server…"); loadPlacement(); setTimeout(refreshStatus, 4000); }
+  catch (e) { toast(e.message); }
+};
+$("#mdApply").onclick = async () => { toast("Reiniciando llama-server con los modelos activos…");
+  try { await api("/api/models", {action: "apply"}); toast("Cargando el modelo; el estado se actualizará solo"); } catch (e) { toast(e.message); }
+  setTimeout(refreshStatus, 4000); };
+$("#mdGen").onclick = async () => {
+  const p = $("#mdPrompt").value.trim(); if (!p) return toast("Escribe un prompt");
+  $("#mdGen").disabled = true; $("#mdGenOut").textContent = "Generando… (en CPU puede tardar varios minutos)";
+  try { const r = await api("/api/models", {action: "generate", prompt: p});
+    $("#mdGenOut").innerHTML = `<div class="thumbs"><img src="/api/image?path=${encodeURIComponent(r.path)}${TOKEN ? "&token=" + TOKEN : ""}" onclick="window.open(this.src)"></div>
+      ${esc(r.rel)} · ${r.seconds} s${r.prompt_en ? `<br>Prompt en inglés: ${esc(r.prompt_en)}` : ""}`; }
+  catch (e) { $("#mdGenOut").innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; }
+  $("#mdGen").disabled = false;
+};
+
+// ---------------------------------------------------------- workspace
+let curDir = "";
+async function loadFiles(path) {
+  try {
+    const r = await api("/api/files?path=" + encodeURIComponent(path)); curDir = r.path;
+    $("#crumb").textContent = "/" + r.path;
+    $("#fileRows").innerHTML = r.items.map(i => `<tr><td><a onclick="${i.dir ? `loadFiles('${esc(i.path)}')` : `openFile('${esc(i.path)}')`}">
+      ${i.dir ? "📁" : "📄"} ${esc(i.name)}</a></td><td class="muted small">${i.size != null ? (i.size / 1024).toFixed(1) + " KB" : ""}</td></tr>`).join("")
+      || `<tr><td class="muted">Vacío</td></tr>`;
+  } catch (e) { toast(e.message); }
+}
+window.loadFiles = loadFiles;
+$("#filesUp").onclick = () => loadFiles(curDir.split("/").slice(0, -1).join("/"));
+$("#filesReload").onclick = () => loadFiles(curDir);
+window.openFile = async path => {
+  if (/\.(png|jpe?g|gif|webp|svg)$/i.test(path)) { window.open(`/api/file?raw=1&path=${encodeURIComponent(path)}${TOKEN ? "&token=" + TOKEN : ""}`); return; }
+  try {
+    const r = await api("/api/file?path=" + encodeURIComponent(path));
+    $("#dlgTitle").textContent = path;
+    $("#dlgBody").innerHTML = `<textarea class="code" id="fileEdit" spellcheck="false" style="min-height:60vh"></textarea>
+      <div class="row" style="margin-top:10px"><span class="grow"></span><button class="btn" id="fileSave">Guardar</button></div>`;
+    $("#fileEdit").value = r.content;
+    $("#fileSave").onclick = async () => { await api("/api/file", {path, content: $("#fileEdit").value}); toast("Guardado"); };
+    dlg.showModal();
+  } catch (e) { toast(e.message); }
+};
+</script>
+</body>
+</html>
