@@ -93,7 +93,7 @@ if ((Resolve-Path $Payload).Path -ne $Root) { $args2 += @("--payload", $Payload)
 $code = $LASTEXITCODE
 Write-Host ""
 if ($code -eq 0) {
-  Write-Host "Instalación terminada. Abre CodeForge con el acceso directo o con $Root\CodeForge.cmd" -ForegroundColor Green
+  Write-Host "Instalación terminada. Abre CodeForge con el acceso directo o con '$Root\Iniciar CodeForge.cmd'" -ForegroundColor Green
 } else {
   Write-Host "La instalación terminó con errores (código $code). Revisa $Root\INSTALL_REPORT.txt" -ForegroundColor Red
 }

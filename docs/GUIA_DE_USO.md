@@ -100,7 +100,7 @@ codeforge sandbox exec "python -m pytest -q" # ejecutar algo dentro
 
 ## WebUI
 
-El lanzador gráfico (`CodeForge.cmd`, `CodeForge.command`, `CodeForge-WebUI.sh` o el acceso directo) hace
+El lanzador gráfico (`Iniciar CodeForge.cmd`, `CodeForge.command`, `CodeForge-WebUI.sh` o el acceso directo) hace
 exactamente esto:
 
 ```bash

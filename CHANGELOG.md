@@ -1,5 +1,18 @@
 # Cambios
 
+## 1.9.1 — 2026-12-06
+**Arreglo en Windows: `codeforge.cmd` se llamaba a sí mismo en bucle** («RECURSIÓN DE ARCHIVO POR LOTES supera los
+límites de la PILA») y CodeForge no arrancaba.
+- Causa: el instalador escribía `codeforge.cmd` (terminal) y `CodeForge.cmd` (interfaz web). Windows no distingue
+  mayúsculas en los nombres de archivo, así que el segundo sobrescribía al primero y quedaba un lanzador que se
+  llamaba a sí mismo.
+- El lanzador de la interfaz web se llama ahora **`Iniciar CodeForge.cmd`** (los accesos directos del menú Inicio y
+  del escritorio apuntan a él).
+- `codeforge.cmd` sin argumentos abre la interfaz web, así que los accesos directos antiguos a `CodeForge.cmd`
+  siguen funcionando tras actualizar.
+- Los `.cmd` se escriben con fin de línea CRLF simple (antes quedaban con `\r\r\n`).
+- Solo cambia Windows: Linux, macOS, Termux y la app Android siguen en 1.9.0.
+
 ## 1.9.0 — 2026-12-04
 **FreeLLMAPI como modelo predeterminado**, con llama.cpp local de respaldo.
 - Nuevo backend `llm.backend: freellmapi` (el predeterminado): habla con

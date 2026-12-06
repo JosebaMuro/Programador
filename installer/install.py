@@ -26,7 +26,9 @@ CORE = ["requests>=2.31", "PyYAML>=6.0"]
 COMMON = ["psutil>=5.9", "pillow>=10.0", "beautifulsoup4>=4.12", "pytest>=8.0"]
 DESKTOP = ["mss>=9.0", "pyautogui>=0.9.54", "pyperclip>=1.8", "playwright>=1.44"]
 
-WEB_LAUNCHER = "CodeForge.cmd" if os.name == "nt" else ("CodeForge.command" if sys.platform == "darwin" else "CodeForge-WebUI.sh")
+# En Windows NO puede llamarse «CodeForge.cmd»: el sistema de archivos no distingue mayúsculas y
+# sobrescribiría codeforge.cmd, que acabaría llamándose a sí mismo en bucle.
+WEB_LAUNCHER = "Iniciar CodeForge.cmd" if os.name == "nt" else ("CodeForge.command" if sys.platform == "darwin" else "CodeForge-WebUI.sh")
 CLI_LAUNCHER = "codeforge.cmd" if os.name == "nt" else "codeforge.sh"
 T0 = time.time()
 REPORT: list[str] = []
@@ -122,6 +124,7 @@ def write_launchers(root: Path, py: str) -> None:
         pass
     if os.name == "nt":
         pyexpr = f"%ROOT%{rel_py.replace('/', chr(92))}" if rel_py else py
+        # newline="": las líneas ya llevan \r\n; sin esto Windows escribiría \r\r\n.
         (root / "codeforge.cmd").write_text(
             "@echo off\r\nsetlocal\r\nset \"ROOT=%~dp0\"\r\n"
             f"set \"PY={pyexpr}\"\r\n"
@@ -129,10 +132,17 @@ def write_launchers(root: Path, py: str) -> None:
             "set \"PLAYWRIGHT_BROWSERS_PATH=%ROOT%data\\browsers\"\r\n"
             "set \"PYTHONPATH=%ROOT%;%PYTHONPATH%\"\r\n"
             "set \"PYTHONUTF8=1\"\r\n"
-            "\"%PY%\" -m codeforge --config \"%ROOT%config.yaml\" %*\r\n", encoding="utf-8")
-        (root / "CodeForge.cmd").write_text(
-            "@echo off\r\ntitle CodeForge\r\necho Iniciando CodeForge en http://127.0.0.1:7860 ...\r\n"
-            "call \"%~dp0codeforge.cmd\" webui --open\r\n", encoding="utf-8")
+            # Sin argumentos (doble clic o accesos antiguos a «CodeForge.cmd») abre la interfaz web.
+            # Con goto y no con un bloque ( ): una ruta con «)» (p. ej. «Program Files (x86)») lo rompería.
+            "if \"%~1\"==\"\" goto webui\r\n"
+            "\"%PY%\" -m codeforge --config \"%ROOT%config.yaml\" %*\r\n"
+            "exit /b\r\n"
+            ":webui\r\n"
+            "title CodeForge\r\n"
+            "echo Iniciando CodeForge en http://127.0.0.1:7860 ...\r\n"
+            "\"%PY%\" -m codeforge --config \"%ROOT%config.yaml\" webui --open\r\n", encoding="utf-8", newline="")
+        (root / WEB_LAUNCHER).write_text(
+            "@echo off\r\ncall \"%~dp0codeforge.cmd\"\r\n", encoding="utf-8", newline="")
         return
     pyexpr = f'"$ROOT/{rel_py}"' if rel_py else f'"{py}"'
     sh = (

@@ -108,7 +108,7 @@ Tarda lo que la compilación de llama.cpp (5–30 min) más lo que tarde en baja
 
 | Sistema | Interfaz web | Terminal |
 |---|---|---|
-| Windows | acceso «CodeForge» o `CodeForge.cmd` | `codeforge.cmd run "tarea"` |
+| Windows | acceso «CodeForge» o `Iniciar CodeForge.cmd` | `codeforge.cmd run "tarea"` |
 | Linux | `CodeForge-WebUI.sh` | `./codeforge.sh run "tarea"` |
 | macOS | `CodeForge.command` | `./codeforge.sh run "tarea"` |
 | Android | `./CodeForge-WebUI.sh` (abre en el navegador del móvil) o el widget de Termux | `./codeforge.sh run "tarea"` |

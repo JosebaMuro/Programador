@@ -46,8 +46,8 @@ Section "CodeForge" SecMain
   DetailPrint "Puede tardar varios minutos (el modelo pesa varios GB). Se abre una ventana con el progreso."
   ExecWait '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\.payload\installer\bootstrap.ps1" -Root "$INSTDIR"' $0
   RMDir /r "$INSTDIR\.payload"
-  CreateShortCut "$SMPROGRAMS\CodeForge.lnk" "$INSTDIR\CodeForge.cmd" "" "$SYSDIR\shell32.dll" 13
-  CreateShortCut "$DESKTOP\CodeForge.lnk" "$INSTDIR\CodeForge.cmd" "" "$SYSDIR\shell32.dll" 13
+  CreateShortCut "$SMPROGRAMS\CodeForge.lnk" "$INSTDIR\Iniciar CodeForge.cmd" "" "$SYSDIR\shell32.dll" 13
+  CreateShortCut "$DESKTOP\CodeForge.lnk" "$INSTDIR\Iniciar CodeForge.cmd" "" "$SYSDIR\shell32.dll" 13
   WriteUninstaller "$INSTDIR\Desinstalar CodeForge.exe"
   IntCmp $0 0 ok
     DetailPrint "La instalación terminó con avisos (código $0). Consulta $INSTDIR\INSTALL_REPORT.txt"
